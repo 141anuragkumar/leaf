@@ -109,6 +109,18 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
             )}
           </Button>
 
+          {/* Auth */}
+          {user ? (
+            <Button variant="ghost" size="icon" onClick={handleLogout} title="Logout">
+              <LogOut className="w-4 h-4" />
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" onClick={() => navigate("/auth")} className="hidden md:flex gap-1">
+              <User className="w-4 h-4" />
+              Login
+            </Button>
+          )}
+
           {/* Mobile menu */}
           <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
