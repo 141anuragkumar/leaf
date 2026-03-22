@@ -111,9 +111,14 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
 
           {/* Auth */}
           {user ? (
-            <Button variant="ghost" size="icon" onClick={handleLogout} title="Logout">
-              <LogOut className="w-4 h-4" />
-            </Button>
+            <>
+              <Button variant="ghost" size="icon" onClick={() => navigate("/profile")} title="Profile">
+                <User className="w-4 h-4" />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={handleLogout} title="Logout">
+                <LogOut className="w-4 h-4" />
+              </Button>
+            </>
           ) : (
             <Button variant="outline" size="sm" onClick={() => navigate("/auth")} className="hidden md:flex gap-1">
               <User className="w-4 h-4" />
