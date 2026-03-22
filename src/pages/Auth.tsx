@@ -6,6 +6,7 @@ import { Headphones, Mail, Lock, User, ArrowRight, Eye, EyeOff } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { lovable } from "@/integrations/lovable/index";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
