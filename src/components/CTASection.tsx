@@ -18,7 +18,7 @@ const CTASection = () => (
             Ready to Upgrade Your <span className="text-gradient">Sound</span>?
           </h2>
           <p className="text-muted-foreground max-w-md mx-auto mb-8">
-            Join 100,000+ audiophiles who trust NovaTech for their premium audio experience.
+            Join 100,000+ audiophiles who trust LeafPremium for their premium audio experience.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Button variant="hero" size="lg" onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}>

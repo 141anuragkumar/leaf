@@ -19,7 +19,7 @@ const AboutSection = () => {
           className="text-center mb-16"
         >
           <h2 className="font-display text-3xl md:text-5xl font-bold mb-4">
-            Why Choose <span className="text-gradient">NovaTech</span>?
+            Why Choose <span className="text-gradient">LeafPremium</span>?
           </h2>
           <p className="text-muted-foreground max-w-lg mx-auto">
             We're obsessed with delivering cutting-edge technology that looks incredible and sounds even better.

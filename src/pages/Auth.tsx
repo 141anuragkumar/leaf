@@ -79,7 +79,7 @@ const Auth = () => {
             <Headphones className="w-6 h-6 text-primary-foreground" />
           </div>
           <span className="font-display font-bold text-xl text-foreground">
-            NOVA<span className="text-primary">TECH</span>
+            LEAF<span className="text-primary">PREMIUM</span>
           </span>
         </a>
 
@@ -97,7 +97,7 @@ const Auth = () => {
             <p className="text-muted-foreground text-sm text-center mb-6">
               {isLogin
                 ? "Sign in to access your cart and orders"
-                : "Join NOVATECH for the best audio experience"}
+                : "Join LEAFPREMIUM for the best audio experience"}
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4">

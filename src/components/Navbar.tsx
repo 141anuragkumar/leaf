@@ -51,11 +51,12 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         {/* Logo */}
         <a href="#home" className="flex items-center gap-2 group">
-          <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center group-hover:glow-strong transition-all duration-300">
-            <Headphones className="w-5 h-5 text-primary-foreground" />
+          <div className="w-9 h-9 rounded-lg flex items-center justify-center group-hover:glow-strong transition-all duration-300">
+            {/* <Headphones className="w-5 h-5 text-primary-foreground" /> */}
+            {<img src="/images/leaf.jpg" alt="logo" className="w-10 h-10 text-primary-foreground" />}
           </div>
           <span className="font-display font-bold text-lg text-foreground">
-            NOVA<span className="text-primary">TECH</span>
+            LEAF<span className="text-primary">PREMIUM</span>
           </span>
         </a>
 

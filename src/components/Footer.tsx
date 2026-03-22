@@ -10,7 +10,7 @@ const Footer = () => (
               <Headphones className="w-4 h-4 text-primary-foreground" />
             </div>
             <span className="font-display font-bold text-foreground">
-              NOVA<span className="text-primary">TECH</span>
+              Leaf<span className="text-primary">Premium</span>
             </span>
           </div>
           <p className="text-sm text-muted-foreground">Premium audio & smart gadgets for the modern audiophile.</p>
@@ -35,7 +35,7 @@ const Footer = () => (
         ))}
       </div>
       <div className="border-t border-border/30 pt-6 text-center text-sm text-muted-foreground">
-        © 2026 NovaTech. All rights reserved.
+        © 2026 LeafPremium. All rights reserved.
       </div>
     </div>
   </footer>
