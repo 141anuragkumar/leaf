@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingCart, Search, Menu, X, Headphones, User, LogOut } from "lucide-react";
+import { ShoppingCart, Search, Menu, X, Headphones, User, LogOut, Shield } from "lucide-react";
+import { useAdmin } from "@/hooks/useAdmin";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/CartContext";
 import { supabase } from "@/integrations/supabase/client";
