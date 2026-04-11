@@ -43,11 +43,11 @@ export default function AnalyticsPage() {
     setLoading(true);
     const since = getDateFilter();
 
-    const { data: views } = await supabase
+    const { data: views } = await (supabase as any)
       .from("page_views")
       .select("*")
       .gte("created_at", since)
-      .order("created_at", { ascending: true });
+      .order("created_at", { ascending: true }) as { data: any[] | null };
 
     if (!views) {
       setLoading(false);

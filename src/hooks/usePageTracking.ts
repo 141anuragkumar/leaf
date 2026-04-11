@@ -22,7 +22,7 @@ export function usePageTracking() {
   useEffect(() => {
     const trackPageView = async () => {
       try {
-        await supabase.from("page_views").insert({
+        await (supabase as any).from("page_views").insert({
           page_path: window.location.pathname,
           visitor_id: getVisitorId(),
           referrer: document.referrer || null,
