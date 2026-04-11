@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, Package, Settings, ArrowLeft } from "lucide-react";
+import { LayoutDashboard, Users, Package, BarChart3, Megaphone, ArrowLeft } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -18,6 +18,8 @@ const items = [
   { title: "Dashboard", url: "/admin", icon: LayoutDashboard },
   { title: "Users", url: "/admin/users", icon: Users },
   { title: "Products", url: "/admin/products", icon: Package },
+  { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
+  { title: "Ad Campaigns", url: "/admin/ads", icon: Megaphone },
 ];
 
 export function AdminSidebar() {
