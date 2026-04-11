@@ -14,6 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      ad_campaigns: {
+        Row: {
+          budget: number | null
+          clicks: number | null
+          conversions: number | null
+          created_at: string
+          created_by: string | null
+          end_date: string | null
+          id: string
+          impressions: number | null
+          name: string
+          notes: string | null
+          platform: string
+          spent: number | null
+          start_date: string | null
+          status: string
+          target_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          budget?: number | null
+          clicks?: number | null
+          conversions?: number | null
+          created_at?: string
+          created_by?: string | null
+          end_date?: string | null
+          id?: string
+          impressions?: number | null
+          name: string
+          notes?: string | null
+          platform?: string
+          spent?: number | null
+          start_date?: string | null
+          status?: string
+          target_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          budget?: number | null
+          clicks?: number | null
+          conversions?: number | null
+          created_at?: string
+          created_by?: string | null
+          end_date?: string | null
+          id?: string
+          impressions?: number | null
+          name?: string
+          notes?: string | null
+          platform?: string
+          spent?: number | null
+          start_date?: string | null
+          status?: string
+          target_url?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           address: string | null
