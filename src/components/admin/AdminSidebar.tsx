@@ -18,6 +18,8 @@ const items = [
   { title: "Dashboard", url: "/admin", icon: LayoutDashboard },
   { title: "Users", url: "/admin/users", icon: Users },
   { title: "Products", url: "/admin/products", icon: Package },
+  { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
+  { title: "Ad Campaigns", url: "/admin/ads", icon: Megaphone },
 ];
 
 export function AdminSidebar() {
