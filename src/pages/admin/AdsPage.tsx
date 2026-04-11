@@ -64,7 +64,7 @@ export default function AdsPage() {
   }, []);
 
   const fetchCampaigns = async () => {
-    const { data } = await supabase
+    const { data } = await (supabase as any)
       .from("ad_campaigns")
       .select("*")
       .order("created_at", { ascending: false });
