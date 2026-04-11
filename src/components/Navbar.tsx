@@ -15,6 +15,7 @@ type NavbarProps = {
 
 const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
   const { totalItems, setIsOpen } = useCart();
+  const { isAdmin } = useAdmin();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [user, setUser] = useState<SupabaseUser | null>(null);
