@@ -7,9 +7,11 @@ import AboutSection from "@/components/AboutSection";
 import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/CartDrawer";
+import { usePageTracking } from "@/hooks/usePageTracking";
 
 const Index = () => {
   const [searchQuery, setSearchQuery] = useState("");
+  usePageTracking();
 
   return (
     <CartProvider>
