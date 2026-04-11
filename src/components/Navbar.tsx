@@ -115,6 +115,11 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
           {/* Auth */}
           {user ? (
             <>
+              {isAdmin && (
+                <Button variant="ghost" size="icon" onClick={() => navigate("/admin")} title="Admin Panel">
+                  <Shield className="w-4 h-4" />
+                </Button>
+              )}
               <Button variant="ghost" size="icon" onClick={() => navigate("/profile")} title="Profile">
                 <User className="w-4 h-4" />
               </Button>
