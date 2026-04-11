@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, Package, Settings, ArrowLeft } from "lucide-react";
+import { LayoutDashboard, Users, Package, BarChart3, Megaphone, ArrowLeft } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
