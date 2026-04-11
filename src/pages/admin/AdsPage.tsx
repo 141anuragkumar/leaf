@@ -92,10 +92,10 @@ export default function AdsPage() {
     };
 
     if (editing) {
-      await supabase.from("ad_campaigns").update(payload).eq("id", editing.id);
+      await (supabase as any).from("ad_campaigns").update(payload).eq("id", editing.id);
       toast({ title: "Campaign updated!" });
     } else {
-      await supabase.from("ad_campaigns").insert({
+      await (supabase as any).from("ad_campaigns").insert({
         ...payload,
         created_by: session.user.id,
       });
@@ -127,7 +127,7 @@ export default function AdsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    await supabase.from("ad_campaigns").delete().eq("id", id);
+    await (supabase as any).from("ad_campaigns").delete().eq("id", id);
     toast({ title: "Campaign deleted" });
     fetchCampaigns();
   };
