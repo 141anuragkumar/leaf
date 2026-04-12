@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingCart, Search, Menu, X, Headphones, User, LogOut, Shield } from "lucide-react";
-import { useAdmin } from "@/hooks/useAdmin";
+import { ShoppingCart, Search, Menu, X, User, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/CartContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,7 +14,7 @@ type NavbarProps = {
 
 const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
   const { totalItems, setIsOpen } = useCart();
-  const { isAdmin } = useAdmin();
+  const { isAdmin } = { isAdmin: false }; // removed admin check from navbar
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [user, setUser] = useState<SupabaseUser | null>(null);
@@ -115,11 +114,6 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
           {/* Auth */}
           {user ? (
             <>
-              {isAdmin && (
-                <Button variant="ghost" size="icon" onClick={() => navigate("/admin")} title="Admin Panel">
-                  <Shield className="w-4 h-4" />
-                </Button>
-              )}
               <Button variant="ghost" size="icon" onClick={() => navigate("/profile")} title="Profile">
                 <User className="w-4 h-4" />
               </Button>
