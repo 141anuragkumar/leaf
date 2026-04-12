@@ -2,10 +2,12 @@ import { motion } from "framer-motion";
 import { ShoppingCart, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/CartContext";
+import { useNavigate } from "react-router-dom";
 import type { Product } from "@/data/products";
 
 const ProductCard = ({ product, index }: { product: Product; index: number }) => {
   const { addToCart } = useCart();
+  const navigate = useNavigate();
 
   return (
     <motion.div
@@ -24,7 +26,10 @@ const ProductCard = ({ product, index }: { product: Product; index: number }) =>
       )}
 
       {/* Image */}
-      <div className="relative aspect-square overflow-hidden bg-secondary/30">
+      <div
+        className="relative aspect-square overflow-hidden bg-secondary/30 cursor-pointer"
+        onClick={() => navigate(`/product/${product.id}`)}
+      >
         <img
           src={product.image}
           alt={product.name}
@@ -45,7 +50,12 @@ const ProductCard = ({ product, index }: { product: Product; index: number }) =>
           <span className="text-xs text-muted-foreground ml-1">{product.rating}</span>
         </div>
 
-        <h3 className="font-display font-semibold text-foreground mb-1">{product.name}</h3>
+        <h3
+          className="font-display font-semibold text-foreground mb-1 cursor-pointer hover:text-primary transition-colors"
+          onClick={() => navigate(`/product/${product.id}`)}
+        >
+          {product.name}
+        </h3>
         <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{product.description}</p>
 
         <div className="flex items-center justify-between">

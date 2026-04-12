@@ -1,0 +1,167 @@
+import { useParams, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { ArrowLeft, ShoppingCart, Star, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useCart } from "@/context/CartContext";
+import { products } from "@/data/products";
+
+const ProductDetail = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { addToCart } = useCart();
+  const product = products.find((p) => p.id === id);
+
+  if (!product) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <h1 className="text-2xl font-display font-bold text-foreground">Product Not Found</h1>
+          <Button onClick={() => navigate("/")} variant="outline">
+            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Home
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const discount = product.originalPrice
+    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+    : 0;
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <div className="sticky top-0 z-50 glass border-b border-border/30">
+        <div className="container mx-auto px-4 h-14 flex items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <span className="font-display font-bold text-lg text-foreground">
+            LEAF<span className="text-primary">PREMIUM</span>
+          </span>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+          {/* Product Image */}
+          <motion.div
+            initial={{ opacity: 0, x: -40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
+            className="relative rounded-2xl overflow-hidden bg-secondary/30 border border-border/50"
+          >
+            {product.badge && (
+              <Badge className="absolute top-4 left-4 z-10 bg-primary text-primary-foreground font-display">
+                {product.badge}
+              </Badge>
+            )}
+            <img
+              src={product.image}
+              alt={product.name}
+              className="w-full aspect-square object-cover"
+            />
+          </motion.div>
+
+          {/* Product Info */}
+          <motion.div
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="flex flex-col justify-center space-y-6"
+          >
+            {/* Category */}
+            <Badge variant="secondary" className="w-fit capitalize font-display">
+              {product.category}
+            </Badge>
+
+            {/* Name */}
+            <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground">
+              {product.name}
+            </h1>
+
+            {/* Rating */}
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-0.5">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star
+                    key={i}
+                    className={`w-5 h-5 ${
+                      i < Math.floor(product.rating)
+                        ? "text-primary fill-primary"
+                        : "text-muted-foreground/30"
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="text-sm text-muted-foreground font-medium">
+                {product.rating} / 5.0
+              </span>
+            </div>
+
+            {/* Price */}
+            <div className="flex items-baseline gap-3">
+              <span className="text-3xl font-display font-bold text-foreground">
+                ${product.price}
+              </span>
+              {product.originalPrice && (
+                <>
+                  <span className="text-lg text-muted-foreground line-through">
+                    ${product.originalPrice}
+                  </span>
+                  <Badge variant="destructive" className="font-display">
+                    {discount}% OFF
+                  </Badge>
+                </>
+              )}
+            </div>
+
+            {/* Description */}
+            <p className="text-muted-foreground leading-relaxed text-base">
+              {product.description}
+            </p>
+
+            {/* Features */}
+            <div className="space-y-3">
+              <h3 className="font-display font-semibold text-foreground">Key Features</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {product.features.map((feature) => (
+                  <div key={feature} className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Check className="w-4 h-4 text-primary flex-shrink-0" />
+                    {feature}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Add to Cart */}
+            <div className="flex gap-3 pt-2">
+              <Button
+                size="lg"
+                className="flex-1 gap-2 font-display"
+                onClick={() => addToCart(product)}
+              >
+                <ShoppingCart className="w-5 h-5" />
+                Add to Cart
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={() => {
+                  addToCart(product);
+                  navigate("/");
+                }}
+                className="font-display"
+              >
+                Buy Now
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ProductDetail;
