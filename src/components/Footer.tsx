@@ -36,6 +36,7 @@ const Footer = () => (
       </div>
       <div className="border-t border-border/30 pt-6 text-center text-sm text-muted-foreground">
         © 2026 LeafPremium. All rights reserved.
+        <p>Designed by Anurag kumar. Developed by Anurag kumar.</p>
       </div>
     </div>
   </footer>

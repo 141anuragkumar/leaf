@@ -2,8 +2,8 @@ import { motion } from "framer-motion";
 import { Shield, Truck, Headphones, Award } from "lucide-react";
 
 const features = [
-  { icon: Shield, title: "2-Year Warranty", desc: "All products come with a comprehensive warranty." },
-  { icon: Truck, title: "Free Shipping", desc: "Free delivery on all orders above $50." },
+  { icon: Shield, title: "1-Year Warranty", desc: "All products come with a comprehensive warranty." },
+  { icon: Truck, title: "Free Shipping", desc: "Free delivery on all orders above Rs.1000." },
   { icon: Headphones, title: "24/7 Support", desc: "Our expert team is always here to help." },
   { icon: Award, title: "Premium Quality", desc: "Tested and certified to the highest standards." },
 ];

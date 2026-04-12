@@ -57,7 +57,7 @@ const CartDrawer = () => {
                     <img src={item.image} alt={item.name} className="w-16 h-16 rounded-lg object-cover" />
                     <div className="flex-1 min-w-0">
                       <h4 className="font-display font-medium text-sm truncate">{item.name}</h4>
-                      <p className="text-primary font-bold text-sm">${item.price}</p>
+                      <p className="text-primary font-bold text-sm">₹{item.price}</p>
                       <div className="flex items-center gap-2 mt-1">
                         <button
                           onClick={() => updateQuantity(item.id, item.quantity - 1)}
@@ -87,7 +87,7 @@ const CartDrawer = () => {
               <div className="p-6 border-t border-border/30 space-y-4">
                 <div className="flex justify-between items-center">
                   <span className="text-muted-foreground">Total</span>
-                  <span className="font-display font-bold text-xl">${totalPrice.toFixed(2)}</span>
+                  <span className="font-display font-bold text-xl">₹{totalPrice.toFixed(2)}</span>
                 </div>
                 <Button variant="hero" className="w-full">
                   Checkout

@@ -60,9 +60,9 @@ const ProductCard = ({ product, index }: { product: Product; index: number }) =>
 
         <div className="flex items-center justify-between">
           <div className="flex items-baseline gap-2">
-            <span className="font-display font-bold text-lg text-foreground">${product.price}</span>
+            <span className="font-display font-bold text-lg text-foreground">₹{product.price}</span>
             {product.originalPrice && (
-              <span className="text-sm text-muted-foreground line-through">${product.originalPrice}</span>
+              <span className="text-sm text-muted-foreground line-through">₹{product.originalPrice}</span>
             )}
           </div>
           <Button size="sm" onClick={() => addToCart(product)} className="gap-1.5">

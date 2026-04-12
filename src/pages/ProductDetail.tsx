@@ -104,12 +104,12 @@ const ProductDetail = () => {
             {/* Price */}
             <div className="flex items-baseline gap-3">
               <span className="text-3xl font-display font-bold text-foreground">
-                ${product.price}
+                ₹{product.price}
               </span>
               {product.originalPrice && (
                 <>
                   <span className="text-lg text-muted-foreground line-through">
-                    ${product.originalPrice}
+                    ₹{product.originalPrice}
                   </span>
                   <Badge variant="destructive" className="font-display">
                     {discount}% OFF
@@ -209,9 +209,9 @@ const ProductDetail = () => {
                       </div>
                       <h3 className="font-display font-semibold text-foreground text-sm">{item.name}</h3>
                       <div className="flex items-baseline gap-2 mt-1">
-                        <span className="font-display font-bold text-foreground">${item.price}</span>
+                        <span className="font-display font-bold text-foreground">₹{item.price}</span>
                         {item.originalPrice && (
-                          <span className="text-xs text-muted-foreground line-through">${item.originalPrice}</span>
+                          <span className="text-xs text-muted-foreground line-through">₹{item.originalPrice}</span>
                         )}
                       </div>
                     </div>

@@ -38,8 +38,8 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
   const navLinks = [
     { label: "Home", href: "#home" },
     { label: "Products", href: "#products" },
-    { label: "About", href: "#about" },
     { label: "Contact", href: "#contact" },
+    { label: "About", href: "#about" },
   ];
 
   return (

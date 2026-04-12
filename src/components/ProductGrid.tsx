@@ -11,10 +11,10 @@ type ProductGridProps = {
 
 const priceRanges = [
   { label: "All", min: 0, max: Infinity },
-  { label: "Under $50", min: 0, max: 50 },
-  { label: "$50 - $100", min: 50, max: 100 },
-  { label: "$100 - $200", min: 100, max: 200 },
-  { label: "$200+", min: 200, max: Infinity },
+  { label: "Under ₹50", min: 0, max: 50 },
+  { label: "₹50 - ₹100", min: 50, max: 100 },
+  { label: "₹100 - ₹200", min: 100, max: 200 },
+  { label: "₹200+", min: 200, max: Infinity },
 ];
 
 const sortOptions = [
@@ -70,7 +70,7 @@ const ProductGrid = ({ searchQuery }: ProductGridProps) => {
             Our <span className="text-gradient">Products</span>
           </h2>
           <p className="text-muted-foreground max-w-md mx-auto">
-            Explore our curated collection of premium audio gear and smart gadgets.
+            Explore our curated collection of premium audio gear and premium design gadgets.
           </p>
         </motion.div>
 
