@@ -159,6 +159,64 @@ const ProductDetail = () => {
             </div>
           </motion.div>
         </div>
+
+        {/* Related Products */}
+        {(() => {
+          const related = products.filter(
+            (p) => p.category === product.category && p.id !== product.id
+          );
+          if (related.length === 0) return null;
+          return (
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="mt-16"
+            >
+              <h2 className="text-2xl font-display font-bold text-foreground mb-6">
+                Related Products
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {related.map((item, i) => (
+                  <motion.div
+                    key={item.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: 0.1 * i }}
+                    whileHover={{ y: -6 }}
+                    onClick={() => navigate(`/product/${item.id}`)}
+                    className="group cursor-pointer rounded-xl bg-card border border-border/50 overflow-hidden hover:border-primary/30 hover:glow-border transition-all duration-500"
+                  >
+                    <div className="aspect-square overflow-hidden bg-secondary/30">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      />
+                    </div>
+                    <div className="p-4">
+                      <div className="flex items-center gap-1 mb-1">
+                        {Array.from({ length: 5 }).map((_, j) => (
+                          <Star
+                            key={j}
+                            className={`w-3 h-3 ${j < Math.floor(item.rating) ? "text-primary fill-primary" : "text-muted-foreground/30"}`}
+                          />
+                        ))}
+                      </div>
+                      <h3 className="font-display font-semibold text-foreground text-sm">{item.name}</h3>
+                      <div className="flex items-baseline gap-2 mt-1">
+                        <span className="font-display font-bold text-foreground">${item.price}</span>
+                        {item.originalPrice && (
+                          <span className="text-xs text-muted-foreground line-through">${item.originalPrice}</span>
+                        )}
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          );
+        })()}
       </div>
     </div>
   );
