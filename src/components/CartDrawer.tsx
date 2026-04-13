@@ -49,7 +49,7 @@ const CartDrawer = () => {
                   <motion.div
                     key={item.id}
                     layout
-                    initial={{ opacity: 0, x: 20 }}
+                    initial={{ opacity: 0, x: 20}}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -20 }}
                     className="flex gap-4 p-3 rounded-lg bg-secondary/50 border border-border/30"

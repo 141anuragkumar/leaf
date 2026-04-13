@@ -17,7 +17,7 @@ export async function generatePDFReport(data: ReportData) {
   // Title
   doc.setFontSize(22);
   doc.setTextColor(0, 180, 160);
-  doc.text("LEAFPREMIUM", 14, 25);
+  doc.text("LEAF", 14, 25);
   doc.setFontSize(14);
   doc.setTextColor(100, 100, 100);
   doc.text("Analytics Report", 14, 33);
@@ -136,12 +136,12 @@ export async function generatePDFReport(data: ReportData) {
     doc.setFontSize(8);
     doc.setTextColor(150, 150, 150);
     doc.text(
-      `Page ${i} of ${pageCount} | LeafPremium Analytics`,
+      `Page ${i} of ${pageCount} | Leaf Analytics`,
       pageWidth / 2,
       doc.internal.pageSize.getHeight() - 10,
       { align: "center" }
     );
   }
 
-  doc.save(`leafpremium-report-${data.timeRange}-${new Date().toISOString().split("T")[0]}.pdf`);
+  doc.save(`leaf-report-${data.timeRange}-${new Date().toISOString().split("T")[0]}.pdf`);
 }

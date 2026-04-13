@@ -49,16 +49,27 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
       transition={{ duration: 0.6, ease: "easeOut" }}
       className="fixed top-0 left-0 right-0 z-50 glass border-b border-border/30"
     >
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+      <div className="container mx-auto px-5 h-16 flex items-center justify-between">
         {/* Logo */}
-        <a href="#home" className="flex items-center gap-2 group">
-          <div className="w-9 h-9 rounded-lg flex items-center justify-center group-hover:glow-strong transition-all duration-300">
-            {/* <Headphones className="w-5 h-5 text-primary-foreground" /> */}
-            {<img src="/images/leaf.jpg" alt="logo" className="w-10 h-10 text-primary-foreground" />}
-          </div>
-          <span className="font-display font-bold text-lg text-foreground">
+        <a href="#home" className="flex items-center gap-1 group">
+          <img 
+          // brand logo as image 
+            src="/images/leaf.png" 
+            alt="logo" 
+            className="h-10 w-auto object-contain transition duration-300 group-hover:drop-shadow-[0_0_50px_#00ffcc]"
+          />
+            {/* Brand name as image */}
+          {/* <span className="font-display font-bold text-lg text-foreground">
             LEAF<span className="text-primary">PREMIUM</span>
-          </span>
+          </span> */}
+
+          {/* Brand name as image */}
+
+          <img 
+            src="/images/brandname.jpg" 
+            alt="brand" 
+            className="h-12 object-contain transition duration-300 group-hover:drop-shadow-[0_0_50px_#00ffcc]"
+          />
         </a>
 
         {/* Desktop Nav */}

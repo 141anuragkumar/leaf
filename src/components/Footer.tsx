@@ -6,11 +6,23 @@ const Footer = () => (
       <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
         <div>
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+            {/* replace image with own image */}
+            {/* <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
               <Headphones className="w-4 h-4 text-primary-foreground" />
+            </div> */}
+
+            {/* here another code */}
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center overflow-hidden">
+              <img 
+                src="/images/leaf.png"
+                alt="logo"
+                className="w-full h-full object-contain"
+                />
+
             </div>
+
             <span className="font-display font-bold text-foreground">
-              Leaf<span className="text-primary">Premium</span>
+              Leaf<span className="text-primary"></span>
             </span>
           </div>
           <p className="text-sm text-muted-foreground">Premium audio & smart gadgets for the modern audiophile.</p>
@@ -35,7 +47,7 @@ const Footer = () => (
         ))}
       </div>
       <div className="border-t border-border/30 pt-6 text-center text-sm text-muted-foreground">
-        © 2026 LeafPremium. All rights reserved.
+        © 2026 Leaf. All rights reserved.
         <p>Designed and Developed by Anurag kumar.</p>
       </div>
     </div>
