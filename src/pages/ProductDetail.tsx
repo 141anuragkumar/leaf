@@ -151,7 +151,7 @@ const ProductDetail = () => {
                 variant="outline"
                 onClick={() => {
                   addToCart(product);
-                  navigate("/");
+                  navigate("/checkout");
                 }}
                 className="font-display"
               >

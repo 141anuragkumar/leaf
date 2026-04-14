@@ -17,7 +17,16 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  // Get redirect URL from query params
+  const searchParams = new URLSearchParams(window.location.search);
+  const redirectUrl = searchParams.get("redirect");
+
   const redirectByRole = async (userId: string) => {
+    // If redirect URL exists (e.g., from checkout), go there first
+    if (redirectUrl) {
+      navigate(redirectUrl);
+      return;
+    }
     const { data } = await supabase
       .from("user_roles")
       .select("role")
@@ -53,19 +62,26 @@ const Auth = () => {
       if (isLogin) {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        // Check role and redirect
-        const { data: roleData } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", data.user.id)
-          .eq("role", "admin")
-          .maybeSingle();
-        if (roleData) {
-          toast.success("Welcome back, Admin!");
-          navigate("/admin");
-        } else {
+        
+        // If redirect URL exists, go there
+        if (redirectUrl) {
           toast.success("Welcome back!");
-          navigate("/");
+          navigate(redirectUrl);
+        } else {
+          // Check role and redirect
+          const { data: roleData } = await supabase
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", data.user.id)
+            .eq("role", "admin")
+            .maybeSingle();
+          if (roleData) {
+            toast.success("Welcome back, Admin!");
+            navigate("/admin");
+          } else {
+            toast.success("Welcome back!");
+            navigate("/");
+          }
         }
       } else {
         const { error } = await supabase.auth.signUp({
