@@ -17,7 +17,16 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  // Get redirect URL from query params
+  const searchParams = new URLSearchParams(window.location.search);
+  const redirectUrl = searchParams.get("redirect");
+
   const redirectByRole = async (userId: string) => {
+    // If redirect URL exists (e.g., from checkout), go there first
+    if (redirectUrl) {
+      navigate(redirectUrl);
+      return;
+    }
     const { data } = await supabase
       .from("user_roles")
       .select("role")

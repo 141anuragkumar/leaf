@@ -89,7 +89,7 @@ const CartDrawer = () => {
                   <span className="text-muted-foreground">Total</span>
                   <span className="font-display font-bold text-xl">₹{totalPrice.toFixed(2)}</span>
                 </div>
-                <Button variant="hero" className="w-full">
+                <Button variant="hero" className="w-full" onClick={() => { setIsOpen(false); window.location.href = "/checkout"; }}>
                   Checkout
                 </Button>
               </div>
