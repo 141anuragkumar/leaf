@@ -31,9 +31,26 @@ const ProductDetail = () => {
     );
   }
 
-  const discount = product.originalPrice
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+  const displayPrice = selectedVariant?.price ?? product.price;
+  const displayOriginal = selectedVariant?.originalPrice ?? product.originalPrice;
+  const stock = selectedVariant?.stock;
+  const outOfStock = stock === 0;
+  const discount = displayOriginal && displayOriginal > displayPrice
+    ? Math.round(((displayOriginal - displayPrice) / displayOriginal) * 100)
     : 0;
+
+  const handleAddToCart = (buyNow = false) => {
+    if (product.variants && !selectedVariant) {
+      toast.error("Please select a variant");
+      return;
+    }
+    if (outOfStock) {
+      toast.error("This variant is out of stock");
+      return;
+    }
+    addToCart(product, selectedVariant, quantity);
+    if (buyNow) navigate("/checkout");
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -109,12 +126,12 @@ const ProductDetail = () => {
             {/* Price */}
             <div className="flex items-baseline gap-3">
               <span className="text-3xl font-display font-bold text-foreground">
-                ₹{product.price}
+                ₹{displayPrice}
               </span>
-              {product.originalPrice && (
+              {displayOriginal && displayOriginal > displayPrice && (
                 <>
                   <span className="text-lg text-muted-foreground line-through">
-                    ₹{product.originalPrice}
+                    ₹{displayOriginal}
                   </span>
                   <Badge variant="destructive" className="font-display">
                     {discount}% OFF
@@ -127,6 +144,18 @@ const ProductDetail = () => {
             <p className="text-muted-foreground leading-relaxed text-base">
               {product.description}
             </p>
+
+            {/* Variants */}
+            {product.variants && product.variants.length > 0 && (
+              <VariantSelector
+                product={product}
+                selected={selectedVariant}
+                onSelect={(v) => {
+                  setSelectedVariant(v);
+                  setQuantity(1);
+                }}
+              />
+            )}
 
             {/* Features */}
             <div className="space-y-3">
@@ -141,23 +170,50 @@ const ProductDetail = () => {
               </div>
             </div>
 
+            {/* Quantity */}
+            <div className="space-y-2">
+              <span className="text-sm font-display font-semibold text-foreground">Quantity</span>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center border border-border/50 rounded-lg">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    className="w-10 h-10 flex items-center justify-center hover:bg-secondary transition-colors"
+                  >
+                    <Minus className="w-4 h-4" />
+                  </button>
+                  <span className="w-12 text-center font-medium">{quantity}</span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.min(stock ?? 99, q + 1))}
+                    disabled={stock !== undefined && quantity >= stock}
+                    className="w-10 h-10 flex items-center justify-center hover:bg-secondary transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
+                <span className="text-sm text-muted-foreground">
+                  Subtotal: <span className="text-foreground font-bold">₹{(displayPrice * quantity).toFixed(2)}</span>
+                </span>
+              </div>
+            </div>
+
             {/* Add to Cart */}
             <div className="flex gap-3 pt-2">
               <Button
                 size="lg"
                 className="flex-1 gap-2 font-display"
-                onClick={() => addToCart(product)}
+                onClick={() => handleAddToCart(false)}
+                disabled={outOfStock}
               >
                 <ShoppingCart className="w-5 h-5" />
-                Add to Cart
+                {outOfStock ? "Out of Stock" : "Add to Cart"}
               </Button>
               <Button
                 size="lg"
                 variant="outline"
-                onClick={() => {
-                  addToCart(product);
-                  navigate("/checkout");
-                }}
+                onClick={() => handleAddToCart(true)}
+                disabled={outOfStock}
                 className="font-display"
               >
                 Buy Now
