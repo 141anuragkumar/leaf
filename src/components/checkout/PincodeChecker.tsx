@@ -18,28 +18,35 @@ type Props = {
   onDeliveryInfo: (info: DeliveryInfo) => void;
 };
 
-// Simple pincode-based delivery estimation
+// Pincode-based delivery estimation (covers all valid Indian pincodes)
 const checkPincode = (pincode: string): DeliveryInfo => {
   if (!/^\d{6}$/.test(pincode)) {
     return { available: false, estimatedDays: 0, shippingCharge: 0 };
   }
 
-  const prefix = parseInt(pincode.substring(0, 2));
+  const prefix2 = parseInt(pincode.substring(0, 2));
+  const prefix3 = parseInt(pincode.substring(0, 3));
 
-  // Metro cities — free delivery, fast
-  if ([11, 40, 56, 60, 70, 50].includes(prefix)) {
+  // First digit 0 is invalid in Indian pincodes
+  if (prefix2 < 10 || prefix2 > 85) {
+    return { available: false, estimatedDays: 0, shippingCharge: 0 };
+  }
+
+  // Metro cities — FREE delivery, 1-2 days
+  // Delhi (110), Mumbai (400), Bangalore (560), Chennai (600),
+  // Kolkata (700), Hyderabad (500), Pune (411), Ahmedabad (380), Gurgaon (122), Noida (201)
+  const metroPrefixes = [110, 400, 560, 600, 700, 500, 411, 380, 122, 201];
+  if (metroPrefixes.includes(prefix3)) {
     return { available: true, estimatedDays: 2, shippingCharge: 0 };
   }
-  // Tier-2 cities
-  if (prefix >= 10 && prefix <= 85) {
+
+  // Tier-2 cities — ₹49 shipping, 3-4 days (most of India)
+  if (prefix2 >= 10 && prefix2 <= 69) {
     return { available: true, estimatedDays: 4, shippingCharge: 49 };
   }
-  // Remote areas
-  if (prefix >= 86 && prefix <= 99) {
-    return { available: true, estimatedDays: 7, shippingCharge: 99 };
-  }
 
-  return { available: false, estimatedDays: 0, shippingCharge: 0 };
+  // North-East & remote — ₹99 shipping, 6-7 days
+  return { available: true, estimatedDays: 7, shippingCharge: 99 };
 };
 
 const getEstimatedDate = (days: number) => {
