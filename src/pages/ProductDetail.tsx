@@ -1,17 +1,22 @@
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, ShoppingCart, Star, Check } from "lucide-react";
+import { ArrowLeft, ShoppingCart, Star, Check, Plus, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/context/CartContext";
 import { products } from "@/data/products";
 import { ProductReviews } from "@/components/ProductReviews";
+import { VariantSelector } from "@/components/VariantSelector";
+import { toast } from "sonner";
 
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addToCart } = useCart();
   const product = products.find((p) => p.id === id);
+  const [selectedVariant, setSelectedVariant] = useState(product?.variants?.[0]);
+  const [quantity, setQuantity] = useState(1);
 
   if (!product) {
     return (
