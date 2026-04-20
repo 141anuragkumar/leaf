@@ -1,52 +1,40 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { MapPin, Truck, Check, X } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Truck, Check, X, Calendar, IndianRupee } from "lucide-react";
 
-type DeliveryInfo = {
+export type DeliveryInfo = {
   available: boolean;
   estimatedDays: number;
   shippingCharge: number;
-  city?: string;
-  state?: string;
+  zone: string;
 };
 
 type Props = {
   pincode: string;
-  onPincodeChange: (pincode: string) => void;
   onDeliveryInfo: (info: DeliveryInfo) => void;
 };
 
 // Pincode-based delivery estimation (covers all valid Indian pincodes)
-const checkPincode = (pincode: string): DeliveryInfo => {
+export const checkPincode = (pincode: string): DeliveryInfo => {
   if (!/^\d{6}$/.test(pincode)) {
-    return { available: false, estimatedDays: 0, shippingCharge: 0 };
+    return { available: false, estimatedDays: 0, shippingCharge: 0, zone: "Invalid" };
   }
-
   const prefix2 = parseInt(pincode.substring(0, 2));
   const prefix3 = parseInt(pincode.substring(0, 3));
-
-  // First digit 0 is invalid in Indian pincodes
   if (prefix2 < 10 || prefix2 > 85) {
-    return { available: false, estimatedDays: 0, shippingCharge: 0 };
+    return { available: false, estimatedDays: 0, shippingCharge: 0, zone: "Unserviceable" };
   }
-
-  // Metro cities — FREE delivery, 1-2 days
-  // Delhi (110), Mumbai (400), Bangalore (560), Chennai (600),
-  // Kolkata (700), Hyderabad (500), Pune (411), Ahmedabad (380), Gurgaon (122), Noida (201)
+  // Metro
   const metroPrefixes = [110, 400, 560, 600, 700, 500, 411, 380, 122, 201];
   if (metroPrefixes.includes(prefix3)) {
-    return { available: true, estimatedDays: 2, shippingCharge: 0 };
+    return { available: true, estimatedDays: 2, shippingCharge: 0, zone: "Metro" };
   }
-
-  // Tier-2 cities — ₹49 shipping, 3-4 days (most of India)
+  // Tier-2
   if (prefix2 >= 10 && prefix2 <= 69) {
-    return { available: true, estimatedDays: 4, shippingCharge: 49 };
+    return { available: true, estimatedDays: 4, shippingCharge: 49, zone: "Tier-2" };
   }
-
-  // North-East & remote — ₹99 shipping, 6-7 days
-  return { available: true, estimatedDays: 7, shippingCharge: 99 };
+  // Remote / NE
+  return { available: true, estimatedDays: 7, shippingCharge: 99, zone: "Remote" };
 };
 
 const getEstimatedDate = (days: number) => {
@@ -55,79 +43,71 @@ const getEstimatedDate = (days: number) => {
   return d.toLocaleDateString("en-IN", { weekday: "short", month: "short", day: "numeric" });
 };
 
-const PincodeChecker = ({ pincode, onPincodeChange, onDeliveryInfo }: Props) => {
-  const [checked, setChecked] = useState(false);
+const PincodeChecker = ({ pincode, onDeliveryInfo }: Props) => {
   const [info, setInfo] = useState<DeliveryInfo | null>(null);
 
-  const handleCheck = () => {
+  useEffect(() => {
+    if (!pincode) return;
     const result = checkPincode(pincode);
     setInfo(result);
-    setChecked(true);
     onDeliveryInfo(result);
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pincode]);
+
+  if (!info) return null;
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2">
+    <motion.div
+      key={pincode}
+      initial={{ opacity: 0, y: -5 }}
+      animate={{ opacity: 1, y: 0 }}
+      className={`p-4 rounded-xl border ${
+        info.available
+          ? "bg-primary/5 border-primary/20"
+          : "bg-destructive/5 border-destructive/20"
+      }`}
+    >
+      <div className="flex items-center gap-2 mb-3">
         <Truck className="w-4 h-4 text-primary" />
-        <span className="text-sm font-medium text-foreground">Delivery Check</span>
-      </div>
-      <div className="flex gap-2">
-        <Input
-          value={pincode}
-          onChange={(e) => {
-            onPincodeChange(e.target.value.replace(/\D/g, "").slice(0, 6));
-            setChecked(false);
-          }}
-          placeholder="Enter pincode"
-          maxLength={6}
-          className="h-9 bg-secondary/50 text-sm w-36"
-        />
-        <Button
-          onClick={handleCheck}
-          disabled={pincode.length !== 6}
-          size="sm"
-          variant="outline"
-          className="h-9 text-xs"
-        >
-          Check
-        </Button>
+        <span className="text-sm font-display font-bold text-foreground">
+          Delivery to {pincode}
+        </span>
+        {info.available && (
+          <span className="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium uppercase">
+            {info.zone}
+          </span>
+        )}
       </div>
 
-      {checked && info && (
-        <motion.div
-          initial={{ opacity: 0, y: -5 }}
-          animate={{ opacity: 1, y: 0 }}
-          className={`p-3 rounded-lg text-sm ${
-            info.available
-              ? "bg-primary/5 border border-primary/20"
-              : "bg-destructive/5 border border-destructive/20"
-          }`}
-        >
-          {info.available ? (
-            <div className="space-y-1">
-              <div className="flex items-center gap-1.5 text-primary font-medium">
-                <Check className="w-4 h-4" /> Delivery available
-              </div>
-              <p className="text-muted-foreground text-xs">
-                Estimated delivery by <span className="font-medium text-foreground">{getEstimatedDate(info.estimatedDays)}</span>
-              </p>
-              <p className="text-muted-foreground text-xs">
-                Shipping: {info.shippingCharge === 0 ? (
-                  <span className="text-primary font-medium">FREE</span>
-                ) : (
-                  <span className="font-medium text-foreground">₹{info.shippingCharge}</span>
-                )}
-              </p>
-            </div>
-          ) : (
-            <div className="flex items-center gap-1.5 text-destructive font-medium">
-              <X className="w-4 h-4" /> Delivery not available for this pincode
-            </div>
-          )}
-        </motion.div>
+      {info.available ? (
+        <div className="grid grid-cols-2 gap-3 text-sm">
+          <div className="flex items-center gap-2 text-primary font-medium">
+            <Check className="w-4 h-4" />
+            <span>Available</span>
+          </div>
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <IndianRupee className="w-4 h-4" />
+            {info.shippingCharge === 0 ? (
+              <span className="text-primary font-bold">FREE Shipping</span>
+            ) : (
+              <span className="text-foreground font-medium">₹{info.shippingCharge} shipping</span>
+            )}
+          </div>
+          <div className="col-span-2 flex items-center gap-2 text-muted-foreground text-xs pt-2 border-t border-border/30">
+            <Calendar className="w-3.5 h-3.5" />
+            Estimated delivery by{" "}
+            <span className="font-medium text-foreground">
+              {getEstimatedDate(info.estimatedDays)}
+            </span>
+            <span className="opacity-60">({info.estimatedDays} days)</span>
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 text-destructive text-sm font-medium">
+          <X className="w-4 h-4" /> Sorry, we don't deliver to this pincode yet.
+        </div>
       )}
-    </div>
+    </motion.div>
   );
 };
 
