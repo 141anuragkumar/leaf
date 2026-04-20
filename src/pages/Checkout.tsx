@@ -69,8 +69,8 @@ const Checkout = () => {
 
       const orderItems = items.map((item) => ({
         order_id: order.id,
-        product_id: item.id,
-        product_name: item.name,
+        product_id: item.variantId ?? item.productId,
+        product_name: item.variantLabel ? `${item.name} (${item.variantLabel})` : item.name,
         price: item.price,
         quantity: item.quantity,
       }));
