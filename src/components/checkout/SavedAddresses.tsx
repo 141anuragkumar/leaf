@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, Plus, Trash2, Check, Home, Briefcase, Tag } from "lucide-react";
+import { MapPin, Plus, Trash2, Check, Home, Briefcase, Tag, LocateFixed } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -95,6 +95,46 @@ const SavedAddresses = ({ userId, onSelect, selectedId }: Props) => {
     setSaving(false);
   };
 
+  const handleDetectLocation = async () => {
+    if (!navigator.geolocation) {
+      toast.error("Geolocation not supported in this browser");
+      return;
+    }
+    toast.loading("Detecting your location...", { id: "geo" });
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const { latitude, longitude } = pos.coords;
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`
+          );
+          const data = await res.json();
+          const a = data.address || {};
+          setForm((f) => ({
+            ...f,
+            address_line1: [a.house_number, a.road, a.neighbourhood, a.suburb].filter(Boolean).join(", ") || f.address_line1,
+            city: a.city || a.town || a.village || a.county || f.city,
+            state: a.state || f.state,
+            pincode: a.postcode?.replace(/\s/g, "").slice(0, 6) || f.pincode,
+          }));
+          setShowForm(true);
+          toast.success("Location detected — review and save", { id: "geo" });
+        } catch {
+          toast.error("Couldn't fetch address details", { id: "geo" });
+        }
+      },
+      (err) => {
+        toast.error(
+          err.code === 1
+            ? "Location permission denied. Please enable it in browser settings."
+            : "Failed to detect location",
+          { id: "geo" }
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
   const handleDelete = async (id: string) => {
     await supabase.from("saved_addresses").delete().eq("id", id);
     toast.success("Address removed");
@@ -111,9 +151,14 @@ const SavedAddresses = ({ userId, onSelect, selectedId }: Props) => {
         <h3 className="font-display font-bold text-foreground flex items-center gap-2">
           <MapPin className="w-5 h-5 text-primary" /> Delivery Address
         </h3>
-        <Button variant="ghost" size="sm" onClick={() => setShowForm(!showForm)} className="text-primary text-xs">
-          <Plus className="w-3.5 h-3.5 mr-1" /> New Address
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="sm" onClick={handleDetectLocation} className="text-primary text-xs">
+            <LocateFixed className="w-3.5 h-3.5 mr-1" /> Use Current Location
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setShowForm(!showForm)} className="text-primary text-xs">
+            <Plus className="w-3.5 h-3.5 mr-1" /> New Address
+          </Button>
+        </div>
       </div>
 
       {/* Saved address cards */}
