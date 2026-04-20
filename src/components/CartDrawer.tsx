@@ -49,7 +49,7 @@ const CartDrawer = () => {
               ) : (
                 items.map((item) => (
                   <motion.div
-                    key={item.id}
+                    key={item.cartId}
                     layout
                     initial={{ opacity: 0, x: 20}}
                     animate={{ opacity: 1, x: 0 }}
@@ -59,24 +59,28 @@ const CartDrawer = () => {
                     <img src={item.image} alt={item.name} className="w-16 h-16 rounded-lg object-cover" />
                     <div className="flex-1 min-w-0">
                       <h4 className="font-display font-medium text-sm truncate">{item.name}</h4>
+                      {item.variantLabel && (
+                        <p className="text-xs text-muted-foreground">{item.variantLabel}</p>
+                      )}
                       <p className="text-primary font-bold text-sm">₹{item.price}</p>
                       <div className="flex items-center gap-2 mt-1">
                         <button
-                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          onClick={() => updateQuantity(item.cartId, item.quantity - 1)}
                           className="w-6 h-6 rounded bg-secondary flex items-center justify-center hover:bg-border transition-colors"
                         >
                           <Minus className="w-3 h-3" />
                         </button>
                         <span className="text-sm font-medium w-6 text-center">{item.quantity}</span>
                         <button
-                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                          className="w-6 h-6 rounded bg-secondary flex items-center justify-center hover:bg-border transition-colors"
+                          onClick={() => updateQuantity(item.cartId, item.quantity + 1)}
+                          disabled={item.stock !== undefined && item.quantity >= item.stock}
+                          className="w-6 h-6 rounded bg-secondary flex items-center justify-center hover:bg-border transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           <Plus className="w-3 h-3" />
                         </button>
                       </div>
                     </div>
-                    <button onClick={() => removeFromCart(item.id)} className="text-muted-foreground hover:text-destructive transition-colors">
+                    <button onClick={() => removeFromCart(item.cartId)} className="text-muted-foreground hover:text-destructive transition-colors">
                       <X className="w-4 h-4" />
                     </button>
                   </motion.div>

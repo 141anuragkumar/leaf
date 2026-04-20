@@ -1,13 +1,25 @@
 import React, { createContext, useContext, useState, useCallback } from "react";
-import { Product } from "@/data/products";
+import { Product, ProductVariant } from "@/data/products";
 
-type CartItem = Product & { quantity: number };
+export type CartItem = {
+  cartId: string; // unique per product+variant
+  productId: string;
+  variantId?: string;
+  name: string;
+  image: string;
+  price: number;
+  originalPrice?: number;
+  variantLabel?: string;
+  colorHex?: string;
+  stock?: number;
+  quantity: number;
+};
 
 type CartContextType = {
   items: CartItem[];
-  addToCart: (product: Product) => void;
-  removeFromCart: (id: string) => void;
-  updateQuantity: (id: string, qty: number) => void;
+  addToCart: (product: Product, variant?: ProductVariant, quantity?: number) => void;
+  removeFromCart: (cartId: string) => void;
+  updateQuantity: (cartId: string, qty: number) => void;
   clearCart: () => void;
   totalItems: number;
   totalPrice: number;
@@ -23,31 +35,55 @@ export const useCart = () => {
   return ctx;
 };
 
+const buildCartItem = (product: Product, variant?: ProductVariant, quantity = 1): CartItem => {
+  const v = variant ?? product.variants?.[0];
+  const price = v?.price ?? product.price;
+  const originalPrice = v?.originalPrice ?? product.originalPrice;
+  const variantLabel = v ? [v.color, v.size].filter(Boolean).join(" / ") : undefined;
+  return {
+    cartId: v ? `${product.id}-${v.id}` : product.id,
+    productId: product.id,
+    variantId: v?.id,
+    name: product.name,
+    image: product.image,
+    price,
+    originalPrice,
+    variantLabel,
+    colorHex: v?.colorHex,
+    stock: v?.stock,
+    quantity,
+  };
+};
+
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
 
-  const addToCart = useCallback((product: Product) => {
+  const addToCart = useCallback((product: Product, variant?: ProductVariant, quantity = 1) => {
+    const newItem = buildCartItem(product, variant, quantity);
     setItems((prev) => {
-      const existing = prev.find((i) => i.id === product.id);
+      const existing = prev.find((i) => i.cartId === newItem.cartId);
       if (existing) {
-        return prev.map((i) => (i.id === product.id ? { ...i, quantity: i.quantity + 1 } : i));
+        const max = newItem.stock ?? Infinity;
+        const nextQty = Math.min(existing.quantity + quantity, max);
+        return prev.map((i) => (i.cartId === newItem.cartId ? { ...i, quantity: nextQty } : i));
       }
-      return [...prev, { ...product, quantity: 1 }];
+      return [...prev, newItem];
     });
     setIsOpen(true);
   }, []);
 
-  const removeFromCart = useCallback((id: string) => {
-    setItems((prev) => prev.filter((i) => i.id !== id));
+  const removeFromCart = useCallback((cartId: string) => {
+    setItems((prev) => prev.filter((i) => i.cartId !== cartId));
   }, []);
 
-  const updateQuantity = useCallback((id: string, qty: number) => {
-    if (qty <= 0) {
-      setItems((prev) => prev.filter((i) => i.id !== id));
-    } else {
-      setItems((prev) => prev.map((i) => (i.id === id ? { ...i, quantity: qty } : i)));
-    }
+  const updateQuantity = useCallback((cartId: string, qty: number) => {
+    setItems((prev) => {
+      if (qty <= 0) return prev.filter((i) => i.cartId !== cartId);
+      return prev.map((i) =>
+        i.cartId === cartId ? { ...i, quantity: Math.min(qty, i.stock ?? Infinity) } : i
+      );
+    });
   }, []);
 
   const clearCart = useCallback(() => setItems([]), []);

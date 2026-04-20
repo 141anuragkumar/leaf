@@ -43,10 +43,13 @@ const OrderSummary = ({ shippingCharge, coupon, onCouponChange }: Props) => {
         {/* Items */}
         <div className="space-y-3 max-h-[30vh] overflow-y-auto">
           {items.map((item) => (
-            <div key={item.id} className="flex gap-3 p-2 rounded-lg bg-secondary/30">
+            <div key={item.cartId} className="flex gap-3 p-2 rounded-lg bg-secondary/30">
               <img src={item.image} alt={item.name} className="w-14 h-14 rounded-lg object-cover" />
               <div className="flex-1 min-w-0">
                 <h4 className="font-medium text-sm text-foreground truncate">{item.name}</h4>
+                {item.variantLabel && (
+                  <p className="text-[11px] text-muted-foreground">{item.variantLabel}</p>
+                )}
                 <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
                 <p className="text-sm font-bold text-primary">₹{(item.price * item.quantity).toFixed(2)}</p>
               </div>
