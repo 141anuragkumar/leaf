@@ -154,7 +154,6 @@ const Checkout = () => {
               >
                 <PincodeChecker
                   pincode={selectedAddress.pincode}
-                  onPincodeChange={() => {}}
                   onDeliveryInfo={handleDeliveryInfo}
                 />
               </motion.div>
