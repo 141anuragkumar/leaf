@@ -1,9 +1,11 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Plus, Minus, ShoppingBag } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/CartContext";
 
 const CartDrawer = () => {
+  const navigate = useNavigate();
   const { items, isOpen, setIsOpen, removeFromCart, updateQuantity, totalPrice, totalItems } = useCart();
 
   return (
@@ -89,7 +91,7 @@ const CartDrawer = () => {
                   <span className="text-muted-foreground">Total</span>
                   <span className="font-display font-bold text-xl">₹{totalPrice.toFixed(2)}</span>
                 </div>
-                <Button variant="hero" className="w-full" onClick={() => { setIsOpen(false); window.location.href = "/checkout"; }}>
+                <Button variant="hero" className="w-full" onClick={() => { setIsOpen(false); navigate("/checkout"); }}>
                   Checkout
                 </Button>
               </div>
