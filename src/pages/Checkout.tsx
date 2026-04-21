@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Package, CreditCard, Truck, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Package, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useCart } from "@/context/CartContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -11,6 +10,7 @@ import SavedAddresses, { type Address } from "@/components/checkout/SavedAddress
 import PincodeChecker from "@/components/checkout/PincodeChecker";
 import OrderSummary, { calculateOrderTotals } from "@/components/checkout/OrderSummary";
 import { type AppliedCoupon } from "@/components/checkout/CouponInput";
+import PaymentMethodSelector, { type PaymentMethod } from "@/components/checkout/PaymentMethodSelector";
 
 const Checkout = () => {
   const navigate = useNavigate();
@@ -19,7 +19,7 @@ const Checkout = () => {
   const [authChecking, setAuthChecking] = useState(true);
   const [user, setUser] = useState<any>(null);
   const [selectedAddress, setSelectedAddress] = useState<Address | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   const [shippingCharge, setShippingCharge] = useState(0);
   const [deliveryAvailable, setDeliveryAvailable] = useState(true);
   const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
@@ -52,6 +52,19 @@ const Checkout = () => {
     const totals = calculateOrderTotals(totalPrice, shippingCharge, coupon);
     setLoading(true);
     try {
+      // Online methods → mock payment verification step.
+      // COD → skips verification and goes straight to order placement.
+      if (paymentMethod !== "cod") {
+        const labels: Record<Exclude<PaymentMethod, "cod">, string> = {
+          razorpay: "Razorpay",
+          upi: "UPI",
+          card: "Card",
+        };
+        toast.loading(`Verifying ${labels[paymentMethod]} payment...`, { id: "pay" });
+        await new Promise((r) => setTimeout(r, 1500));
+        toast.success("Payment verified ✓", { id: "pay" });
+      }
+
       const { data: order, error: orderError } = await supabase
         .from("orders")
         .insert({
@@ -61,7 +74,7 @@ const Checkout = () => {
           full_name: selectedAddress.full_name,
           phone: selectedAddress.phone,
           shipping_address: `${selectedAddress.address_line1}${selectedAddress.address_line2 ? ", " + selectedAddress.address_line2 : ""}, ${selectedAddress.city}, ${selectedAddress.state} - ${selectedAddress.pincode}`,
-          status: "confirmed",
+          status: paymentMethod === "cod" ? "confirmed" : "paid",
         })
         .select()
         .single();
@@ -160,20 +173,8 @@ const Checkout = () => {
             )}
 
             {/* Payment Method */}
-            <div className="glass rounded-xl p-6 space-y-4 border border-border/30">
-              <h2 className="font-display font-bold text-lg text-foreground flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-primary" /> Payment Method
-              </h2>
-              <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod} className="space-y-3">
-                <label htmlFor="cod" className={`flex items-center gap-3 p-4 rounded-lg border cursor-pointer transition-all ${paymentMethod === "cod" ? "border-primary bg-primary/5" : "border-border/50 hover:border-border"}`}>
-                  <RadioGroupItem value="cod" id="cod" />
-                  <Truck className="w-5 h-5 text-muted-foreground" />
-                  <div>
-                    <p className="font-medium text-foreground">Cash on Delivery</p>
-                    <p className="text-xs text-muted-foreground">Pay when you receive</p>
-                  </div>
-                </label>
-              </RadioGroup>
+            <div className="glass rounded-xl p-6 border border-border/30">
+              <PaymentMethodSelector value={paymentMethod} onChange={setPaymentMethod} />
             </div>
 
             <Button
@@ -185,7 +186,7 @@ const Checkout = () => {
               {loading ? (
                 <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: "linear" }} className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full" />
               ) : (
-                `Place Order • ₹${calculateOrderTotals(totalPrice, shippingCharge, coupon).total.toFixed(2)}`
+                `${paymentMethod === "cod" ? "Place Order" : "Pay"} • ₹${calculateOrderTotals(totalPrice, shippingCharge, coupon).total.toFixed(2)}`
               )}
             </Button>
           </motion.form>
