@@ -16,6 +16,7 @@ import ProductsPage from "./pages/admin/ProductsPage.tsx";
 import AnalyticsPage from "./pages/admin/AnalyticsPage.tsx";
 import AdsPage from "./pages/admin/AdsPage.tsx";
 import Checkout from "./pages/Checkout.tsx";
+import OrderSuccess from "./pages/OrderSuccess.tsx";
 
 const queryClient = new QueryClient();
 
@@ -38,6 +39,7 @@ const App = () => (
             <Route path="/admin/analytics" element={<AnalyticsPage />} />
             <Route path="/admin/ads" element={<AdsPage />} />
             <Route path="/checkout" element={<Checkout />} />
+            <Route path="/order-success/:id" element={<OrderSuccess />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
