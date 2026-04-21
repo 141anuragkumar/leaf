@@ -193,7 +193,7 @@ const Checkout = () => {
               type="submit"
               variant="hero"
               className="w-full h-12 font-display text-base"
-              disabled={loading || !selectedAddress || !deliveryAvailable}
+              disabled={loading || !selectedAddress || !deliveryAvailable || (paymentMethod !== "cod" && !paymentDetails.verified)}
             >
               {loading ? (
                 <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: "linear" }} className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full" />
