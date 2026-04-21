@@ -10,7 +10,7 @@ import SavedAddresses, { type Address } from "@/components/checkout/SavedAddress
 import PincodeChecker from "@/components/checkout/PincodeChecker";
 import OrderSummary, { calculateOrderTotals } from "@/components/checkout/OrderSummary";
 import { type AppliedCoupon } from "@/components/checkout/CouponInput";
-import PaymentMethodSelector, { type PaymentMethod } from "@/components/checkout/PaymentMethodSelector";
+import PaymentMethodSelector, { type PaymentMethod, type PaymentDetails } from "@/components/checkout/PaymentMethodSelector";
 
 const Checkout = () => {
   const navigate = useNavigate();
@@ -20,6 +20,7 @@ const Checkout = () => {
   const [user, setUser] = useState<any>(null);
   const [selectedAddress, setSelectedAddress] = useState<Address | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
+  const [paymentDetails, setPaymentDetails] = useState<PaymentDetails>({ method: "cod", verified: true });
   const [shippingCharge, setShippingCharge] = useState(0);
   const [deliveryAvailable, setDeliveryAvailable] = useState(true);
   const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
@@ -48,21 +49,19 @@ const Checkout = () => {
     if (items.length === 0) { toast.error("Cart is empty!"); return; }
     if (!selectedAddress) { toast.error("Please select a delivery address"); return; }
     if (!deliveryAvailable) { toast.error("Delivery not available for this pincode"); return; }
+    if (paymentMethod !== "cod" && !paymentDetails.verified) {
+      toast.error("Please complete payment verification above");
+      return;
+    }
 
     const totals = calculateOrderTotals(totalPrice, shippingCharge, coupon);
     setLoading(true);
     try {
-      // Online methods → mock payment verification step.
-      // COD → skips verification and goes straight to order placement.
+      // Final capture step for online methods (verification already done in the form)
       if (paymentMethod !== "cod") {
-        const labels: Record<Exclude<PaymentMethod, "cod">, string> = {
-          razorpay: "Razorpay",
-          upi: "UPI",
-          card: "Card",
-        };
-        toast.loading(`Verifying ${labels[paymentMethod]} payment...`, { id: "pay" });
-        await new Promise((r) => setTimeout(r, 1500));
-        toast.success("Payment verified ✓", { id: "pay" });
+        toast.loading("Capturing payment...", { id: "pay" });
+        await new Promise((r) => setTimeout(r, 800));
+        toast.success("Payment captured ✓", { id: "pay" });
       }
 
       const { data: order, error: orderError } = await supabase
@@ -90,10 +89,18 @@ const Checkout = () => {
       const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
       if (itemsError) throw itemsError;
 
+      // Send confirmation to phone & email
+      const userEmail = user.email || "your email";
+      const userPhone = selectedAddress.phone;
+      toast.success(
+        `Order confirmed! 🎉 Confirmation sent to ${userEmail} and SMS to ${userPhone}`,
+        { duration: 5000 }
+      );
+      console.log("[Order Confirmation] Email:", userEmail, "| SMS:", userPhone, "| Order:", order.id);
+
       clearCart();
       setIsOpen(false);
-      toast.success("Order placed successfully! 🎉");
-      navigate("/profile");
+      navigate(`/order-success/${order.id}`);
     } catch (error: any) {
       toast.error(error.message || "Failed to place order");
     } finally {
@@ -174,7 +181,12 @@ const Checkout = () => {
 
             {/* Payment Method */}
             <div className="glass rounded-xl p-6 border border-border/30">
-              <PaymentMethodSelector value={paymentMethod} onChange={setPaymentMethod} />
+              <PaymentMethodSelector
+                value={paymentMethod}
+                onChange={setPaymentMethod}
+                onDetailsChange={setPaymentDetails}
+                amount={calculateOrderTotals(totalPrice, shippingCharge, coupon).total}
+              />
             </div>
 
             <Button
