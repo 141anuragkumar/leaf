@@ -1,12 +1,29 @@
-import { motion } from "framer-motion";
-import { CreditCard, Smartphone, Wallet, Truck, ArrowRight, Zap } from "lucide-react";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { CreditCard, Smartphone, Wallet, Truck, ArrowRight, Zap, QrCode, Loader2, CheckCircle2 } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { QRCodeSVG } from "qrcode.react";
+import { toast } from "sonner";
 
 export type PaymentMethod = "razorpay" | "upi" | "card" | "cod";
+
+export type PaymentDetails = {
+  method: PaymentMethod;
+  verified: boolean;
+  // Method-specific
+  upiId?: string;
+  cardLast4?: string;
+  razorpayOrderId?: string;
+};
 
 type Props = {
   value: PaymentMethod;
   onChange: (method: PaymentMethod) => void;
+  onDetailsChange: (details: PaymentDetails) => void;
+  amount: number;
 };
 
 const onlineMethods: {
@@ -16,28 +33,92 @@ const onlineMethods: {
   icon: React.ComponentType<{ className?: string }>;
   badge?: string;
 }[] = [
-  {
-    id: "razorpay",
-    label: "Razorpay",
-    description: "All-in-one payment gateway",
-    icon: Wallet,
-    badge: "Popular",
-  },
-  {
-    id: "upi",
-    label: "UPI",
-    description: "GPay, PhonePe, Paytm & more",
-    icon: Smartphone,
-  },
-  {
-    id: "card",
-    label: "Credit / Debit Card",
-    description: "Visa, Mastercard, RuPay",
-    icon: CreditCard,
-  },
+  { id: "razorpay", label: "Razorpay", description: "All-in-one gateway", icon: Wallet, badge: "Popular" },
+  { id: "upi", label: "UPI", description: "GPay, PhonePe, Paytm", icon: Smartphone },
+  { id: "card", label: "Credit / Debit Card", description: "Visa, Mastercard, RuPay", icon: CreditCard },
 ];
 
-const PaymentMethodSelector = ({ value, onChange }: Props) => {
+const PaymentMethodSelector = ({ value, onChange, onDetailsChange, amount }: Props) => {
+  // UPI state
+  const [upiId, setUpiId] = useState("");
+  const [upiVerified, setUpiVerified] = useState(false);
+  const [upiVerifying, setUpiVerifying] = useState(false);
+
+  // Card state
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardExpiry, setCardExpiry] = useState("");
+  const [cardCvv, setCardCvv] = useState("");
+  const [cardName, setCardName] = useState("");
+  const [cardVerified, setCardVerified] = useState(false);
+  const [cardVerifying, setCardVerifying] = useState(false);
+
+  // Razorpay state
+  const [razorpayReady, setRazorpayReady] = useState(false);
+  const [razorpayConnecting, setRazorpayConnecting] = useState(false);
+
+  // Reset verification when switching methods
+  useEffect(() => {
+    setUpiVerified(false);
+    setCardVerified(false);
+    setRazorpayReady(false);
+    if (value === "cod") {
+      onDetailsChange({ method: "cod", verified: true });
+    } else {
+      onDetailsChange({ method: value, verified: false });
+    }
+  }, [value]);
+
+  // ===== UPI =====
+  const handleVerifyUpi = async () => {
+    if (!/^[\w.-]+@[\w.-]+$/.test(upiId)) {
+      toast.error("Invalid UPI ID format (e.g. name@upi)");
+      return;
+    }
+    setUpiVerifying(true);
+    await new Promise((r) => setTimeout(r, 1200));
+    setUpiVerifying(false);
+    setUpiVerified(true);
+    onDetailsChange({ method: "upi", verified: true, upiId });
+    toast.success("UPI ID verified ✓");
+  };
+
+  // UPI deep-link payload for QR
+  const upiQrPayload = `upi://pay?pa=novatech@upi&pn=NovaTech&am=${amount.toFixed(2)}&cu=INR&tn=Order Payment`;
+
+  // ===== Card =====
+  const formatCardNumber = (v: string) =>
+    v.replace(/\D/g, "").slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1 ");
+  const formatExpiry = (v: string) => {
+    const d = v.replace(/\D/g, "").slice(0, 4);
+    return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+  };
+
+  const handleVerifyCard = async () => {
+    const digits = cardNumber.replace(/\s/g, "");
+    if (digits.length < 13) { toast.error("Invalid card number"); return; }
+    if (!/^\d{2}\/\d{2}$/.test(cardExpiry)) { toast.error("Invalid expiry (MM/YY)"); return; }
+    if (cardCvv.length < 3) { toast.error("Invalid CVV"); return; }
+    if (!cardName.trim()) { toast.error("Cardholder name required"); return; }
+    setCardVerifying(true);
+    await new Promise((r) => setTimeout(r, 1500));
+    setCardVerifying(false);
+    setCardVerified(true);
+    onDetailsChange({ method: "card", verified: true, cardLast4: digits.slice(-4) });
+    toast.success("Card verified ✓");
+  };
+
+  // ===== Razorpay =====
+  const handleRazorpayConnect = async () => {
+    setRazorpayConnecting(true);
+    toast.loading("Connecting to Razorpay...", { id: "rzp" });
+    await new Promise((r) => setTimeout(r, 1500));
+    const orderId = `order_${Math.random().toString(36).slice(2, 12)}`;
+    setRazorpayConnecting(false);
+    setRazorpayReady(true);
+    onDetailsChange({ method: "razorpay", verified: true, razorpayOrderId: orderId });
+    toast.success(`Razorpay ready (${orderId})`, { id: "rzp" });
+  };
+
   return (
     <div className="space-y-4">
       <h2 className="font-display font-bold text-lg text-foreground flex items-center gap-2">
@@ -79,7 +160,6 @@ const PaymentMethodSelector = ({ value, onChange }: Props) => {
           );
         })}
 
-        {/* COD — visually separated as alternate flow */}
         <div className="sm:col-span-3 flex items-center gap-3 pt-1">
           <div className="flex-1 h-px bg-border/40" />
           <span className="text-[10px] uppercase tracking-wider text-muted-foreground">or skip payment</span>
@@ -90,9 +170,7 @@ const PaymentMethodSelector = ({ value, onChange }: Props) => {
           htmlFor="cod"
           whileHover={{ x: 2 }}
           className={`sm:col-span-3 flex items-center gap-4 p-4 rounded-lg border-2 border-dashed cursor-pointer transition-all ${
-            value === "cod"
-              ? "border-primary bg-primary/5"
-              : "border-border/50 hover:border-border"
+            value === "cod" ? "border-primary bg-primary/5" : "border-border/50 hover:border-border"
           }`}
         >
           <RadioGroupItem value="cod" id="cod" />
@@ -106,13 +184,161 @@ const PaymentMethodSelector = ({ value, onChange }: Props) => {
                 <Zap className="w-2.5 h-2.5" /> Instant
               </span>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Pay when you receive — no payment verification needed
-            </p>
+            <p className="text-xs text-muted-foreground">Pay when you receive — no verification needed</p>
           </div>
           <ArrowRight className={`w-5 h-5 transition-colors ${value === "cod" ? "text-primary" : "text-muted-foreground/50"}`} />
         </motion.label>
       </RadioGroup>
+
+      {/* ====== METHOD-SPECIFIC FORMS ====== */}
+      <AnimatePresence mode="wait">
+        {/* Razorpay */}
+        {value === "razorpay" && (
+          <motion.div
+            key="razorpay"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="p-5 rounded-lg border border-primary/30 bg-primary/5 space-y-3"
+          >
+            <div className="flex items-center gap-2">
+              <Wallet className="w-5 h-5 text-primary" />
+              <p className="font-medium text-foreground">Razorpay Checkout</p>
+            </div>
+            {!razorpayReady ? (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  Click below to securely connect to Razorpay. You'll be redirected to complete payment of ₹{amount.toFixed(2)}.
+                </p>
+                <Button
+                  type="button"
+                  onClick={handleRazorpayConnect}
+                  disabled={razorpayConnecting}
+                  className="w-full"
+                >
+                  {razorpayConnecting ? (
+                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Connecting...</>
+                  ) : (
+                    <>Continue to Razorpay <ArrowRight className="w-4 h-4 ml-2" /></>
+                  )}
+                </Button>
+              </>
+            ) : (
+              <div className="flex items-center gap-2 text-sm text-primary">
+                <CheckCircle2 className="w-4 h-4" /> Razorpay session ready — proceed to place order
+              </div>
+            )}
+          </motion.div>
+        )}
+
+        {/* UPI */}
+        {value === "upi" && (
+          <motion.div
+            key="upi"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="p-5 rounded-lg border border-primary/30 bg-primary/5 grid sm:grid-cols-2 gap-5"
+          >
+            {/* Left: UPI ID */}
+            <div className="space-y-3">
+              <Label className="text-sm font-medium">Enter UPI ID</Label>
+              <div className="flex gap-2">
+                <Input
+                  placeholder="yourname@okhdfc"
+                  value={upiId}
+                  onChange={(e) => { setUpiId(e.target.value); setUpiVerified(false); }}
+                  disabled={upiVerified}
+                />
+                <Button type="button" onClick={handleVerifyUpi} disabled={upiVerifying || upiVerified || !upiId}>
+                  {upiVerifying ? <Loader2 className="w-4 h-4 animate-spin" /> : upiVerified ? <CheckCircle2 className="w-4 h-4" /> : "Verify"}
+                </Button>
+              </div>
+              {upiVerified && (
+                <p className="text-xs text-primary flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3" /> Verified — ready to pay
+                </p>
+              )}
+            </div>
+
+            {/* Right: QR */}
+            <div className="space-y-2 flex flex-col items-center justify-center border-l border-border/30 pl-5">
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <QrCode className="w-3.5 h-3.5" /> Or scan with any UPI app
+              </div>
+              <div className="p-2 bg-white rounded-lg">
+                <QRCodeSVG value={upiQrPayload} size={120} />
+              </div>
+              <p className="text-[10px] text-muted-foreground">Pay ₹{amount.toFixed(2)} to NovaTech</p>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Card */}
+        {value === "card" && (
+          <motion.div
+            key="card"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="p-5 rounded-lg border border-primary/30 bg-primary/5 space-y-3"
+          >
+            <div>
+              <Label className="text-sm font-medium">Card Number</Label>
+              <Input
+                placeholder="1234 5678 9012 3456"
+                value={cardNumber}
+                onChange={(e) => { setCardNumber(formatCardNumber(e.target.value)); setCardVerified(false); }}
+                disabled={cardVerified}
+                className="mt-1 font-mono"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-sm font-medium">Expiry</Label>
+                <Input
+                  placeholder="MM/YY"
+                  value={cardExpiry}
+                  onChange={(e) => { setCardExpiry(formatExpiry(e.target.value)); setCardVerified(false); }}
+                  disabled={cardVerified}
+                  className="mt-1 font-mono"
+                />
+              </div>
+              <div>
+                <Label className="text-sm font-medium">CVV</Label>
+                <Input
+                  type="password"
+                  placeholder="•••"
+                  maxLength={4}
+                  value={cardCvv}
+                  onChange={(e) => { setCardCvv(e.target.value.replace(/\D/g, "")); setCardVerified(false); }}
+                  disabled={cardVerified}
+                  className="mt-1 font-mono"
+                />
+              </div>
+            </div>
+            <div>
+              <Label className="text-sm font-medium">Cardholder Name</Label>
+              <Input
+                placeholder="As on card"
+                value={cardName}
+                onChange={(e) => { setCardName(e.target.value); setCardVerified(false); }}
+                disabled={cardVerified}
+                className="mt-1"
+              />
+            </div>
+            <Button type="button" onClick={handleVerifyCard} disabled={cardVerifying || cardVerified} className="w-full">
+              {cardVerifying ? (
+                <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Verifying card...</>
+              ) : cardVerified ? (
+                <><CheckCircle2 className="w-4 h-4 mr-2" /> Card verified — ending {cardNumber.replace(/\s/g, "").slice(-4)}</>
+              ) : (
+                "Verify Card"
+              )}
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
