@@ -125,14 +125,27 @@ const OrderSuccess = () => {
         </div>
 
         {order?.phone && (
-          <a
-            href={buildWhatsAppLink()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 w-full h-11 rounded-md bg-[#25D366] hover:bg-[#1ebe57] text-white font-medium transition-colors"
-          >
-            <Send className="w-4 h-4" /> Send Confirmation on WhatsApp
-          </a>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between rounded-lg bg-secondary/30 border border-border/30 px-4 py-3">
+              <div className="text-left">
+                <Label htmlFor="wa-auto" className="text-sm font-medium text-foreground cursor-pointer">
+                  Auto-open WhatsApp
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  {autoOpen ? "WhatsApp popup will open after each order" : "Popup disabled — use button below"}
+                </p>
+              </div>
+              <Switch id="wa-auto" checked={autoOpen} onCheckedChange={setAutoOpen} />
+            </div>
+            <a
+              href={buildWhatsAppLink()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 w-full h-11 rounded-md bg-[#25D366] hover:bg-[#1ebe57] text-white font-medium transition-colors"
+            >
+              <Send className="w-4 h-4" /> Send Confirmation on WhatsApp
+            </a>
+          </div>
         )}
 
         <div className="flex gap-3 pt-2">
