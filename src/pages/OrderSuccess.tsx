@@ -3,7 +3,11 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { CheckCircle2, Mail, MessageSquare, Package, ArrowRight, Home, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+
+const WA_AUTO_OPEN_KEY = "novatech_wa_auto_open";
 
 const OrderSuccess = () => {
   const { id } = useParams();
