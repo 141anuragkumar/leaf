@@ -47,16 +47,26 @@ const OrderSuccess = () => {
     return `https://wa.me/${phone}?text=${msg}`;
   };
 
-  // Auto-open WhatsApp confirmation once order loads
+  // Auto-open WhatsApp confirmation once order loads (toggleable)
   const [waOpened, setWaOpened] = useState(false);
+  const [autoOpen, setAutoOpen] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    const v = localStorage.getItem(WA_AUTO_OPEN_KEY);
+    return v === null ? true : v === "true";
+  });
+
   useEffect(() => {
-    if (order && !waOpened && order.phone) {
+    localStorage.setItem(WA_AUTO_OPEN_KEY, String(autoOpen));
+  }, [autoOpen]);
+
+  useEffect(() => {
+    if (order && !waOpened && order.phone && autoOpen) {
       setWaOpened(true);
       const link = buildWhatsAppLink();
       window.open(link, "_blank", "noopener,noreferrer");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order]);
+  }, [order, autoOpen]);
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
