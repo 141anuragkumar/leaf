@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { CheckCircle2, Mail, MessageSquare, Package, ArrowRight, Home } from "lucide-react";
+import { CheckCircle2, Mail, MessageSquare, Package, ArrowRight, Home, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -21,6 +21,38 @@ const OrderSuccess = () => {
     };
     load();
   }, [id]);
+
+  const formatPhone = (p?: string) => {
+    if (!p) return "";
+    const digits = p.replace(/\D/g, "");
+    if (digits.length === 10) return "91" + digits;
+    return digits;
+  };
+
+  const buildWhatsAppLink = () => {
+    if (!order) return "#";
+    const phone = formatPhone(order.phone);
+    const msg =
+      `🎉 *Order Confirmed - NovaTech*%0A%0A` +
+      `Hi ${order.full_name || "there"}!%0A%0A` +
+      `Your order *#${order.id.slice(0, 8).toUpperCase()}* has been placed successfully.%0A` +
+      `*Total:* ₹${Number(order.total_amount).toFixed(2)}%0A` +
+      `*Payment:* ${order.payment_method} (${order.status})%0A` +
+      `*Shipping to:* ${order.shipping_address || ""}%0A%0A` +
+      `Thank you for shopping with us! 🛍️`;
+    return `https://wa.me/${phone}?text=${msg}`;
+  };
+
+  // Auto-open WhatsApp confirmation once order loads
+  const [waOpened, setWaOpened] = useState(false);
+  useEffect(() => {
+    if (order && !waOpened && order.phone) {
+      setWaOpened(true);
+      const link = buildWhatsAppLink();
+      window.open(link, "_blank", "noopener,noreferrer");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order]);
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
@@ -71,7 +103,23 @@ const OrderSuccess = () => {
               <MessageSquare className="w-4 h-4 text-primary" /> SMS to {order.phone}
             </div>
           )}
+          {order?.phone && (
+            <div className="flex items-center justify-center gap-2 text-[#25D366] font-medium">
+              <Send className="w-4 h-4" /> WhatsApp confirmation to +{formatPhone(order.phone)}
+            </div>
+          )}
         </div>
+
+        {order?.phone && (
+          <a
+            href={buildWhatsAppLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 w-full h-11 rounded-md bg-[#25D366] hover:bg-[#1ebe57] text-white font-medium transition-colors"
+          >
+            <Send className="w-4 h-4" /> Send Confirmation on WhatsApp
+          </a>
+        )}
 
         <div className="flex gap-3 pt-2">
           <Button asChild variant="outline" className="flex-1">
