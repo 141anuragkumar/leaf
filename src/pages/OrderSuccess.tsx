@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const WA_AUTO_OPEN_KEY = "novatech_wa_auto_open";
 
@@ -63,7 +64,18 @@ const OrderSuccess = () => {
     if (order && !waOpened && order.phone && autoOpen) {
       setWaOpened(true);
       const link = buildWhatsAppLink();
-      window.open(link, "_blank", "noopener,noreferrer");
+      const win = window.open(link, "_blank", "noopener,noreferrer");
+      const blocked = !win || win.closed || typeof win.closed === "undefined";
+      if (blocked) {
+        toast.error("WhatsApp popup blocked", {
+          description: "Please click the green button below to send your order confirmation manually.",
+          duration: 8000,
+          action: {
+            label: "Send now",
+            onClick: () => window.open(link, "_blank", "noopener,noreferrer"),
+          },
+        });
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order, autoOpen]);
