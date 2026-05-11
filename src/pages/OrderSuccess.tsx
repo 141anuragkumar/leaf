@@ -3,7 +3,11 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { CheckCircle2, Mail, MessageSquare, Package, ArrowRight, Home, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+
+const WA_AUTO_OPEN_KEY = "novatech_wa_auto_open";
 
 const OrderSuccess = () => {
   const { id } = useParams();
@@ -43,16 +47,26 @@ const OrderSuccess = () => {
     return `https://wa.me/${phone}?text=${msg}`;
   };
 
-  // Auto-open WhatsApp confirmation once order loads
+  // Auto-open WhatsApp confirmation once order loads (toggleable)
   const [waOpened, setWaOpened] = useState(false);
+  const [autoOpen, setAutoOpen] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    const v = localStorage.getItem(WA_AUTO_OPEN_KEY);
+    return v === null ? true : v === "true";
+  });
+
   useEffect(() => {
-    if (order && !waOpened && order.phone) {
+    localStorage.setItem(WA_AUTO_OPEN_KEY, String(autoOpen));
+  }, [autoOpen]);
+
+  useEffect(() => {
+    if (order && !waOpened && order.phone && autoOpen) {
       setWaOpened(true);
       const link = buildWhatsAppLink();
       window.open(link, "_blank", "noopener,noreferrer");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order]);
+  }, [order, autoOpen]);
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
@@ -111,14 +125,27 @@ const OrderSuccess = () => {
         </div>
 
         {order?.phone && (
-          <a
-            href={buildWhatsAppLink()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 w-full h-11 rounded-md bg-[#25D366] hover:bg-[#1ebe57] text-white font-medium transition-colors"
-          >
-            <Send className="w-4 h-4" /> Send Confirmation on WhatsApp
-          </a>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between rounded-lg bg-secondary/30 border border-border/30 px-4 py-3">
+              <div className="text-left">
+                <Label htmlFor="wa-auto" className="text-sm font-medium text-foreground cursor-pointer">
+                  Auto-open WhatsApp
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  {autoOpen ? "WhatsApp popup will open after each order" : "Popup disabled — use button below"}
+                </p>
+              </div>
+              <Switch id="wa-auto" checked={autoOpen} onCheckedChange={setAutoOpen} />
+            </div>
+            <a
+              href={buildWhatsAppLink()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 w-full h-11 rounded-md bg-[#25D366] hover:bg-[#1ebe57] text-white font-medium transition-colors"
+            >
+              <Send className="w-4 h-4" /> Send Confirmation on WhatsApp
+            </a>
+          </div>
         )}
 
         <div className="flex gap-3 pt-2">
