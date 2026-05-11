@@ -98,7 +98,6 @@ const Checkout = () => {
       );
       console.log("[Order Confirmation] Email:", userEmail, "| SMS:", userPhone, "| Order:", order.id);
 
-      clearCart();
       setIsOpen(false);
       navigate(`/order-success/${order.id}`);
     } catch (error: any) {
