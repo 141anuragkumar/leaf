@@ -22,6 +22,38 @@ const OrderSuccess = () => {
     load();
   }, [id]);
 
+  const formatPhone = (p?: string) => {
+    if (!p) return "";
+    const digits = p.replace(/\D/g, "");
+    if (digits.length === 10) return "91" + digits;
+    return digits;
+  };
+
+  const buildWhatsAppLink = () => {
+    if (!order) return "#";
+    const phone = formatPhone(order.phone);
+    const msg =
+      `🎉 *Order Confirmed - NovaTech*%0A%0A` +
+      `Hi ${order.full_name || "there"}!%0A%0A` +
+      `Your order *#${order.id.slice(0, 8).toUpperCase()}* has been placed successfully.%0A` +
+      `*Total:* ₹${Number(order.total_amount).toFixed(2)}%0A` +
+      `*Payment:* ${order.payment_method} (${order.status})%0A` +
+      `*Shipping to:* ${order.shipping_address || ""}%0A%0A` +
+      `Thank you for shopping with us! 🛍️`;
+    return `https://wa.me/${phone}?text=${msg}`;
+  };
+
+  // Auto-open WhatsApp confirmation once order loads
+  const [waOpened, setWaOpened] = useState(false);
+  useEffect(() => {
+    if (order && !waOpened && order.phone) {
+      setWaOpened(true);
+      const link = buildWhatsAppLink();
+      window.open(link, "_blank", "noopener,noreferrer");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order]);
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
       <motion.div
