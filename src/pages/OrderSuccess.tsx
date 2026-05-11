@@ -103,7 +103,23 @@ const OrderSuccess = () => {
               <MessageSquare className="w-4 h-4 text-primary" /> SMS to {order.phone}
             </div>
           )}
+          {order?.phone && (
+            <div className="flex items-center justify-center gap-2 text-[#25D366] font-medium">
+              <Send className="w-4 h-4" /> WhatsApp confirmation to +{formatPhone(order.phone)}
+            </div>
+          )}
         </div>
+
+        {order?.phone && (
+          <a
+            href={buildWhatsAppLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 w-full h-11 rounded-md bg-[#25D366] hover:bg-[#1ebe57] text-white font-medium transition-colors"
+          >
+            <Send className="w-4 h-4" /> Send Confirmation on WhatsApp
+          </a>
+        )}
 
         <div className="flex gap-3 pt-2">
           <Button asChild variant="outline" className="flex-1">
