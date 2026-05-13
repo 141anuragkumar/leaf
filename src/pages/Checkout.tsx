@@ -72,6 +72,27 @@ const Checkout = () => {
     else setStep((s) => (s - 1) as Step);
   };
 
+  // Push a history entry whenever step advances, so browser back goes step-by-step
+  useEffect(() => {
+    window.history.pushState({ checkoutStep: step }, "");
+  }, [step]);
+
+  useEffect(() => {
+    const onPopState = (e: PopStateEvent) => {
+      setStep((current) => {
+        if (current > 1) {
+          // Re-push so user can keep pressing back
+          window.history.pushState({ checkoutStep: current - 1 }, "");
+          return (current - 1) as Step;
+        }
+        // On step 1, allow normal back navigation
+        return current;
+      });
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
   const handlePlaceOrder = async () => {
     if (items.length === 0) { toast.error("Cart is empty!"); return; }
     if (!selectedAddress) { toast.error("Please select a delivery address"); setStep(1); return; }
