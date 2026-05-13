@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CreditCard, Smartphone, Wallet, Truck, ArrowRight, Zap, QrCode, Loader2, CheckCircle2 } from "lucide-react";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { CreditCard, Smartphone, Wallet, Truck, ArrowRight, Zap, QrCode, Loader2, CheckCircle2, Check } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -13,7 +12,6 @@ export type PaymentMethod = "razorpay" | "upi" | "card" | "cod";
 export type PaymentDetails = {
   method: PaymentMethod;
   verified: boolean;
-  // Method-specific
   upiId?: string;
   cardLast4?: string;
   razorpayOrderId?: string;
@@ -39,12 +37,10 @@ const onlineMethods: {
 ];
 
 const PaymentMethodSelector = ({ value, onChange, onDetailsChange, amount }: Props) => {
-  // UPI state
   const [upiId, setUpiId] = useState("");
   const [upiVerified, setUpiVerified] = useState(false);
   const [upiVerifying, setUpiVerifying] = useState(false);
 
-  // Card state
   const [cardNumber, setCardNumber] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvv, setCardCvv] = useState("");
@@ -52,11 +48,9 @@ const PaymentMethodSelector = ({ value, onChange, onDetailsChange, amount }: Pro
   const [cardVerified, setCardVerified] = useState(false);
   const [cardVerifying, setCardVerifying] = useState(false);
 
-  // Razorpay state
   const [razorpayReady, setRazorpayReady] = useState(false);
   const [razorpayConnecting, setRazorpayConnecting] = useState(false);
 
-  // Reset verification when switching methods
   useEffect(() => {
     setUpiVerified(false);
     setCardVerified(false);
@@ -67,6 +61,10 @@ const PaymentMethodSelector = ({ value, onChange, onDetailsChange, amount }: Pro
       onDetailsChange({ method: value, verified: false });
     }
   }, [value]);
+
+  const handleSelect = (method: PaymentMethod) => {
+    onChange(method);
+  };
 
   // ===== UPI =====
   const handleVerifyUpi = async () => {
@@ -82,7 +80,6 @@ const PaymentMethodSelector = ({ value, onChange, onDetailsChange, amount }: Pro
     toast.success("UPI ID verified ✓");
   };
 
-  // UPI deep-link payload for QR
   const upiQrPayload = `upi://pay?pa=novatech@upi&pn=NovaTech&am=${amount.toFixed(2)}&cu=INR&tn=Order Payment`;
 
   // ===== Card =====
@@ -125,19 +122,16 @@ const PaymentMethodSelector = ({ value, onChange, onDetailsChange, amount }: Pro
         <CreditCard className="w-5 h-5 text-primary" /> Payment Method
       </h2>
 
-      <RadioGroup
-        value={value}
-        onValueChange={(v) => onChange(v as PaymentMethod)}
-        className="grid grid-cols-1 sm:grid-cols-3 gap-3"
-      >
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {onlineMethods.map((m) => {
           const Icon = m.icon;
           const active = value === m.id;
           return (
-            <label
+            <button
               key={m.id}
-              htmlFor={m.id}
-              className={`relative flex flex-col gap-2 p-4 rounded-lg border cursor-pointer transition-all ${
+              type="button"
+              onClick={() => handleSelect(m.id)}
+              className={`relative text-left flex flex-col gap-2 p-4 rounded-lg border transition-all ${
                 active
                   ? "border-primary bg-primary/5 shadow-[0_0_0_1px_hsl(var(--primary)/0.3)]"
                   : "border-border/50 hover:border-border"
@@ -145,7 +139,13 @@ const PaymentMethodSelector = ({ value, onChange, onDetailsChange, amount }: Pro
             >
               <div className="flex items-center justify-between">
                 <Icon className={`w-5 h-5 ${active ? "text-primary" : "text-muted-foreground"}`} />
-                <RadioGroupItem value={m.id} id={m.id} />
+                <div
+                  className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                    active ? "border-primary bg-primary" : "border-border"
+                  }`}
+                >
+                  {active && <Check className="w-2.5 h-2.5 text-primary-foreground" />}
+                </div>
               </div>
               <div>
                 <p className="font-medium text-sm text-foreground">{m.label}</p>
@@ -156,43 +156,49 @@ const PaymentMethodSelector = ({ value, onChange, onDetailsChange, amount }: Pro
                   {m.badge}
                 </span>
               )}
-            </label>
+            </button>
           );
         })}
+      </div>
 
-        <div className="sm:col-span-3 flex items-center gap-3 pt-1">
-          <div className="flex-1 h-px bg-border/40" />
-          <span className="text-[10px] uppercase tracking-wider text-muted-foreground">or skip payment</span>
-          <div className="flex-1 h-px bg-border/40" />
-        </div>
+      <div className="flex items-center gap-3 pt-1">
+        <div className="flex-1 h-px bg-border/40" />
+        <span className="text-[10px] uppercase tracking-wider text-muted-foreground">or skip payment</span>
+        <div className="flex-1 h-px bg-border/40" />
+      </div>
 
-        <motion.label
-          htmlFor="cod"
-          whileHover={{ x: 2 }}
-          className={`sm:col-span-3 flex items-center gap-4 p-4 rounded-lg border-2 border-dashed cursor-pointer transition-all ${
-            value === "cod" ? "border-primary bg-primary/5" : "border-border/50 hover:border-border"
+      <motion.button
+        type="button"
+        onClick={() => handleSelect("cod")}
+        whileHover={{ x: 2 }}
+        className={`w-full text-left flex items-center gap-4 p-4 rounded-lg border-2 border-dashed transition-all ${
+          value === "cod" ? "border-primary bg-primary/5" : "border-border/50 hover:border-border"
+        }`}
+      >
+        <div
+          className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+            value === "cod" ? "border-primary bg-primary" : "border-border"
           }`}
         >
-          <RadioGroupItem value="cod" id="cod" />
-          <div className="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center shrink-0">
-            <Truck className="w-5 h-5 text-muted-foreground" />
+          {value === "cod" && <Check className="w-2.5 h-2.5 text-primary-foreground" />}
+        </div>
+        <div className="w-10 h-10 rounded-lg bg-secondary/50 flex items-center justify-center shrink-0">
+          <Truck className="w-5 h-5 text-muted-foreground" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <p className="font-medium text-foreground">Cash on Delivery</p>
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary text-muted-foreground flex items-center gap-1">
+              <Zap className="w-2.5 h-2.5" /> Instant
+            </span>
           </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <p className="font-medium text-foreground">Cash on Delivery</p>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary text-muted-foreground flex items-center gap-1">
-                <Zap className="w-2.5 h-2.5" /> Instant
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground">Pay when you receive — no verification needed</p>
-          </div>
-          <ArrowRight className={`w-5 h-5 transition-colors ${value === "cod" ? "text-primary" : "text-muted-foreground/50"}`} />
-        </motion.label>
-      </RadioGroup>
+          <p className="text-xs text-muted-foreground">Pay when you receive — no verification needed</p>
+        </div>
+        <ArrowRight className={`w-5 h-5 transition-colors ${value === "cod" ? "text-primary" : "text-muted-foreground/50"}`} />
+      </motion.button>
 
       {/* ====== METHOD-SPECIFIC FORMS ====== */}
       <AnimatePresence mode="wait">
-        {/* Razorpay */}
         {value === "razorpay" && (
           <motion.div
             key="razorpay"
@@ -231,7 +237,6 @@ const PaymentMethodSelector = ({ value, onChange, onDetailsChange, amount }: Pro
           </motion.div>
         )}
 
-        {/* UPI */}
         {value === "upi" && (
           <motion.div
             key="upi"
@@ -240,7 +245,6 @@ const PaymentMethodSelector = ({ value, onChange, onDetailsChange, amount }: Pro
             exit={{ opacity: 0, y: -10 }}
             className="p-5 rounded-lg border border-primary/30 bg-primary/5 grid sm:grid-cols-2 gap-5"
           >
-            {/* Left: UPI ID */}
             <div className="space-y-3">
               <Label className="text-sm font-medium">Enter UPI ID</Label>
               <div className="flex gap-2">
@@ -261,8 +265,7 @@ const PaymentMethodSelector = ({ value, onChange, onDetailsChange, amount }: Pro
               )}
             </div>
 
-            {/* Right: QR */}
-            <div className="space-y-2 flex flex-col items-center justify-center border-l border-border/30 pl-5">
+            <div className="space-y-2 flex flex-col items-center justify-center sm:border-l border-border/30 sm:pl-5">
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <QrCode className="w-3.5 h-3.5" /> Or scan with any UPI app
               </div>
@@ -274,7 +277,6 @@ const PaymentMethodSelector = ({ value, onChange, onDetailsChange, amount }: Pro
           </motion.div>
         )}
 
-        {/* Card */}
         {value === "card" && (
           <motion.div
             key="card"
