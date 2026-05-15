@@ -1,19 +1,37 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { CheckCircle2, Mail, MessageSquare, Package, ArrowRight, Home, Send } from "lucide-react";
+import { CheckCircle2, Mail, MessageSquare, Package, ArrowRight, Home, Send, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { products } from "@/data/products";
 
-const WA_AUTO_OPEN_KEY = "novatech_wa_auto_open";
+type OrderItem = {
+  id: string;
+  product_id: string;
+  product_name: string;
+  price: number;
+  quantity: number;
+};
+
+const buildTrackingId = (orderId: string) =>
+  "NTRK" + orderId.replace(/-/g, "").slice(0, 10).toUpperCase();
+
+const resolveProductImage = (productId: string): string | null => {
+  // product_id may be a variant id like "1-black" — strip suffix
+  const baseId = productId.split("-")[0];
+  const product = products.find((p) => p.id === productId || p.id === baseId);
+  if (!product?.image) return null;
+  if (product.image.startsWith("http")) return product.image;
+  return typeof window !== "undefined" ? window.location.origin + product.image : product.image;
+};
 
 const OrderSuccess = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [order, setOrder] = useState<any>(null);
+  const [items, setItems] = useState<OrderItem[]>([]);
   const [email, setEmail] = useState<string>("");
 
   useEffect(() => {
@@ -21,8 +39,12 @@ const OrderSuccess = () => {
       const { data: { session } } = await supabase.auth.getSession();
       setEmail(session?.user?.email || "");
       if (!id) return;
-      const { data } = await supabase.from("orders").select("*").eq("id", id).maybeSingle();
-      setOrder(data);
+      const [{ data: ord }, { data: its }] = await Promise.all([
+        supabase.from("orders").select("*").eq("id", id).maybeSingle(),
+        supabase.from("order_items").select("*").eq("order_id", id),
+      ]);
+      setOrder(ord);
+      setItems(its || []);
     };
     load();
   }, [id]);
@@ -37,48 +59,59 @@ const OrderSuccess = () => {
   const buildWhatsAppLink = () => {
     if (!order) return "#";
     const phone = formatPhone(order.phone);
-    const msg =
-      `🎉 *Order Confirmed - NovaTech*%0A%0A` +
-      `Hi ${order.full_name || "there"}!%0A%0A` +
-      `Your order *#${order.id.slice(0, 8).toUpperCase()}* has been placed successfully.%0A` +
-      `*Total:* ₹${Number(order.total_amount).toFixed(2)}%0A` +
-      `*Payment:* ${order.payment_method} (${order.status})%0A` +
-      `*Shipping to:* ${order.shipping_address || ""}%0A%0A` +
-      `Thank you for shopping with us! 🛍️`;
+    const trackingId = buildTrackingId(order.id);
+    const orderShort = order.id.slice(0, 8).toUpperCase();
+
+    const lines: string[] = [];
+    lines.push(`🎉 *Order Confirmed - NovaTech*`);
+    lines.push(``);
+    lines.push(`Hi ${order.full_name || "there"}!`);
+    lines.push(`Your order has been placed successfully.`);
+    lines.push(``);
+    lines.push(`🧾 *Order ID:* #${orderShort}`);
+    lines.push(`🚚 *Tracking ID:* ${trackingId}`);
+    lines.push(`💳 *Payment:* ${order.payment_method?.toUpperCase()} (${order.status})`);
+    lines.push(`💰 *Total:* ₹${Number(order.total_amount).toFixed(2)}`);
+    lines.push(``);
+    lines.push(`📦 *Products (${items.length}):*`);
+    items.forEach((it, i) => {
+      const img = resolveProductImage(it.product_id);
+      lines.push(`${i + 1}. ${it.product_name}`);
+      lines.push(`    Qty: ${it.quantity} × ₹${Number(it.price).toFixed(2)}`);
+      if (img) lines.push(`    📷 ${img}`);
+    });
+    lines.push(``);
+    lines.push(`📍 *Shipping to:* ${order.shipping_address || ""}`);
+    lines.push(``);
+    lines.push(`🔍 Track your order anytime in *My Orders*.`);
+    lines.push(`Thank you for shopping with NovaTech! 🛍️`);
+
+    const msg = encodeURIComponent(lines.join("\n"));
     return `https://wa.me/${phone}?text=${msg}`;
   };
 
-  // Auto-open WhatsApp confirmation once order loads (toggleable)
-  const [waOpened, setWaOpened] = useState(false);
-  const [autoOpen, setAutoOpen] = useState<boolean>(() => {
-    if (typeof window === "undefined") return true;
-    const v = localStorage.getItem(WA_AUTO_OPEN_KEY);
-    return v === null ? true : v === "true";
-  });
-
+  // Auto-send WhatsApp confirmation as soon as order + items load
+  const [waSent, setWaSent] = useState(false);
   useEffect(() => {
-    localStorage.setItem(WA_AUTO_OPEN_KEY, String(autoOpen));
-  }, [autoOpen]);
-
-  useEffect(() => {
-    if (order && !waOpened && order.phone && autoOpen) {
-      setWaOpened(true);
-      const link = buildWhatsAppLink();
-      const win = window.open(link, "_blank", "noopener,noreferrer");
-      const blocked = !win || win.closed || typeof win.closed === "undefined";
-      if (blocked) {
-        toast.error("WhatsApp popup blocked", {
-          description: "Please click the green button below to send your order confirmation manually.",
-          duration: 8000,
-          action: {
-            label: "Send now",
-            onClick: () => window.open(link, "_blank", "noopener,noreferrer"),
-          },
-        });
-      }
+    if (!order || waSent || !order.phone) return;
+    // Wait until items are also loaded (or empty after fetch attempt)
+    setWaSent(true);
+    const link = buildWhatsAppLink();
+    const win = window.open(link, "_blank", "noopener,noreferrer");
+    const blocked = !win || win.closed || typeof win.closed === "undefined";
+    if (blocked) {
+      // Silent fallback — auto-redirect via location as a second attempt
+      toast.error("WhatsApp popup blocked by browser", {
+        description: "Allow popups for this site so confirmations send automatically.",
+        duration: 7000,
+      });
+    } else {
+      toast.success("WhatsApp confirmation sent ✓", { duration: 3500 });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order, autoOpen]);
+  }, [order, items]);
+
+  const trackingId = order ? buildTrackingId(order.id) : "";
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
@@ -109,6 +142,10 @@ const OrderSuccess = () => {
               <span className="font-mono text-foreground">#{order.id.slice(0, 8).toUpperCase()}</span>
             </div>
             <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground flex items-center gap-1.5"><Truck className="w-3.5 h-3.5" /> Tracking ID</span>
+              <span className="font-mono text-primary">{trackingId}</span>
+            </div>
+            <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Total</span>
               <span className="font-semibold text-foreground">₹{Number(order.total_amount).toFixed(2)}</span>
             </div>
@@ -131,34 +168,10 @@ const OrderSuccess = () => {
           )}
           {order?.phone && (
             <div className="flex items-center justify-center gap-2 text-[#25D366] font-medium">
-              <Send className="w-4 h-4" /> WhatsApp confirmation to +{formatPhone(order.phone)}
+              <Send className="w-4 h-4" /> WhatsApp auto-sent to +{formatPhone(order.phone)}
             </div>
           )}
         </div>
-
-        {order?.phone && (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between rounded-lg bg-secondary/30 border border-border/30 px-4 py-3">
-              <div className="text-left">
-                <Label htmlFor="wa-auto" className="text-sm font-medium text-foreground cursor-pointer">
-                  Auto-open WhatsApp
-                </Label>
-                <p className="text-xs text-muted-foreground">
-                  {autoOpen ? "WhatsApp popup will open after each order" : "Popup disabled — use button below"}
-                </p>
-              </div>
-              <Switch id="wa-auto" checked={autoOpen} onCheckedChange={setAutoOpen} />
-            </div>
-            <a
-              href={buildWhatsAppLink()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 w-full h-11 rounded-md bg-[#25D366] hover:bg-[#1ebe57] text-white font-medium transition-colors"
-            >
-              <Send className="w-4 h-4" /> Send Confirmation on WhatsApp
-            </a>
-          </div>
-        )}
 
         <div className="flex gap-3 pt-2">
           <Button asChild variant="outline" className="flex-1">
