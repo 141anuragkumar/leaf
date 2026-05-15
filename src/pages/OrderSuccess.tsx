@@ -156,6 +156,41 @@ const OrderSuccess = () => {
           </div>
         )}
 
+        {items.length > 0 && (
+          <div className="rounded-xl bg-secondary/20 p-4 text-left space-y-3 border border-border/20">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display font-bold text-sm text-foreground flex items-center gap-1.5">
+                <Package className="w-4 h-4 text-primary" /> Products ({items.length})
+              </h3>
+            </div>
+            <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
+              {items.map((it) => {
+                const img = resolveProductImage(it.product_id);
+                return (
+                  <div key={it.id} className="flex gap-3 items-center">
+                    <div className="w-14 h-14 rounded-lg overflow-hidden bg-secondary/40 border border-border/30 flex-shrink-0">
+                      {img ? (
+                        <img src={img} alt={it.product_name} className="w-full h-full object-cover" loading="lazy" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <Package className="w-5 h-5 text-muted-foreground/40" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-foreground truncate">{it.product_name}</p>
+                      <p className="text-xs text-muted-foreground">Qty: {it.quantity} × ₹{Number(it.price).toFixed(2)}</p>
+                    </div>
+                    <p className="text-sm font-semibold text-foreground whitespace-nowrap">
+                      ₹{(Number(it.price) * it.quantity).toFixed(2)}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div className="space-y-3 text-sm">
           <p className="text-foreground font-medium">Confirmation sent to:</p>
           <div className="flex items-center justify-center gap-2 text-muted-foreground">
