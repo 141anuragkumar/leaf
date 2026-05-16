@@ -90,26 +90,14 @@ const OrderSuccess = () => {
     return `https://wa.me/${phone}?text=${msg}`;
   };
 
-  // Auto-send WhatsApp confirmation as soon as order + items load
-  const [waSent, setWaSent] = useState(false);
-  useEffect(() => {
-    if (!order || waSent || !order.phone) return;
-    // Wait until items are also loaded (or empty after fetch attempt)
-    setWaSent(true);
-    const link = buildWhatsAppLink();
-    const win = window.open(link, "_blank", "noopener,noreferrer");
-    const blocked = !win || win.closed || typeof win.closed === "undefined";
-    if (blocked) {
-      // Silent fallback — auto-redirect via location as a second attempt
-      toast.error("WhatsApp popup blocked by browser", {
-        description: "Allow popups for this site so confirmations send automatically.",
-        duration: 7000,
-      });
-    } else {
-      toast.success("WhatsApp confirmation sent ✓", { duration: 3500 });
+  const handleSendWhatsApp = () => {
+    if (!order?.phone) {
+      toast.error("Phone number missing on order");
+      return;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order, items]);
+    const link = buildWhatsAppLink();
+    window.open(link, "_blank", "noopener,noreferrer");
+  };
 
   const trackingId = order ? buildTrackingId(order.id) : "";
 
@@ -203,10 +191,19 @@ const OrderSuccess = () => {
           )}
           {order?.phone && (
             <div className="flex items-center justify-center gap-2 text-[#25D366] font-medium">
-              <Send className="w-4 h-4" /> WhatsApp auto-sent to +{formatPhone(order.phone)}
+              <Send className="w-4 h-4" /> WhatsApp ready for +{formatPhone(order.phone)}
             </div>
           )}
         </div>
+
+        {order?.phone && (
+          <Button
+            onClick={handleSendWhatsApp}
+            className="w-full bg-[#25D366] hover:bg-[#1eb558] text-white"
+          >
+            <Send className="w-4 h-4 mr-2" /> Send Order Confirmation on WhatsApp
+          </Button>
+        )}
 
         <div className="flex gap-3 pt-2">
           <Button asChild variant="outline" className="flex-1">
