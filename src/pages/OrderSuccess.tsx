@@ -191,10 +191,19 @@ const OrderSuccess = () => {
           )}
           {order?.phone && (
             <div className="flex items-center justify-center gap-2 text-[#25D366] font-medium">
-              <Send className="w-4 h-4" /> WhatsApp auto-sent to +{formatPhone(order.phone)}
+              <Send className="w-4 h-4" /> WhatsApp ready for +{formatPhone(order.phone)}
             </div>
           )}
         </div>
+
+        {order?.phone && (
+          <Button
+            onClick={handleSendWhatsApp}
+            className="w-full bg-[#25D366] hover:bg-[#1eb558] text-white"
+          >
+            <Send className="w-4 h-4 mr-2" /> Send Order Confirmation on WhatsApp
+          </Button>
+        )}
 
         <div className="flex gap-3 pt-2">
           <Button asChild variant="outline" className="flex-1">
