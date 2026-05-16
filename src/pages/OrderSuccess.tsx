@@ -87,7 +87,11 @@ const OrderSuccess = () => {
     lines.push(`Thank you for shopping with NovaTech! 🛍️`);
 
     const msg = encodeURIComponent(lines.join("\n"));
-    return `https://wa.me/${phone}?text=${msg}`;
+    // Use web.whatsapp.com on desktop, wa.me on mobile (some networks block api.whatsapp.com which wa.me redirects to)
+    const isMobile = typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    return isMobile
+      ? `https://wa.me/${phone}?text=${msg}`
+      : `https://web.whatsapp.com/send?phone=${phone}&text=${msg}`;
   };
 
   const handleSendWhatsApp = () => {
@@ -97,6 +101,7 @@ const OrderSuccess = () => {
     }
     const link = buildWhatsAppLink();
     window.open(link, "_blank", "noopener,noreferrer");
+    toast.success("WhatsApp khul raha hai — message ready hai, bas Send dabao");
   };
 
   const trackingId = order ? buildTrackingId(order.id) : "";
