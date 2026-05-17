@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion } from "framer-motion";
 import { SlidersHorizontal } from "lucide-react";
 import { products, categories } from "@/data/products";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 
 type ProductGridProps = {
   searchQuery: string;
+  initialCategory?: string;
 };
 
 const priceRanges = [
