@@ -25,11 +25,15 @@ const sortOptions = [
   { label: "Rating", value: "rating" },
 ];
 
-const ProductGrid = ({ searchQuery }: ProductGridProps) => {
-  const [activeCategory, setActiveCategory] = useState("all");
+const ProductGrid = ({ searchQuery, initialCategory = "all" }: ProductGridProps) => {
+  const [activeCategory, setActiveCategory] = useState(initialCategory);
   const [activePriceRange, setActivePriceRange] = useState(0);
   const [sortBy, setSortBy] = useState("featured");
   const [showFilters, setShowFilters] = useState(false);
+
+  useEffect(() => {
+    setActiveCategory(initialCategory);
+  }, [initialCategory]);
 
   const filtered = useMemo(() => {
     let result = products.filter((p) => {
