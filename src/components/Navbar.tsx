@@ -4,7 +4,7 @@ import { ShoppingCart, Search, Menu, X, User, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/CartContext";
 import { supabase } from "@/integrations/supabase/client";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 
 type NavbarProps = {
@@ -19,6 +19,10 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [user, setUser] = useState<SupabaseUser | null>(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  const isHome = location.pathname === "/";
+
+  const resolveHref = (hash: string) => (isHome ? hash : `/${hash}`);
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
@@ -36,10 +40,10 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
   };
 
   const navLinks = [
-    { label: "Home", href: "#home" },
-    { label: "Products", href: "#products" },
-    { label: "Contact", href: "#contact" },
-    { label: "About", href: "#about" },
+    { label: "Home", href: resolveHref("#home"), isRoute: false },
+    { label: "Products", href: "/products", isRoute: true },
+    { label: "Contact", href: resolveHref("#contact"), isRoute: false },
+    { label: "About", href: resolveHref("#about"), isRoute: false },
   ];
 
   return (
@@ -74,15 +78,25 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-300"
-            >
-              {link.label}
-            </a>
-          ))}
+          {navLinks.map((link) =>
+            link.isRoute ? (
+              <Link
+                key={link.label}
+                to={link.href}
+                className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-300"
+              >
+                {link.label}
+              </Link>
+            ) : (
+              <a
+                key={link.label}
+                href={link.href}
+                className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-300"
+              >
+                {link.label}
+              </a>
+            )
+          )}
         </div>
 
         {/* Actions */}
@@ -156,16 +170,27 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
             className="md:hidden overflow-hidden glass border-t border-border/30"
           >
             <div className="px-4 py-4 flex flex-col gap-3">
-              {navLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-sm font-medium text-muted-foreground hover:text-primary py-2"
-                >
-                  {link.label}
-                </a>
-              ))}
+              {navLinks.map((link) =>
+                link.isRoute ? (
+                  <Link
+                    key={link.label}
+                    to={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="text-sm font-medium text-muted-foreground hover:text-primary py-2"
+                  >
+                    {link.label}
+                  </Link>
+                ) : (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="text-sm font-medium text-muted-foreground hover:text-primary py-2"
+                  >
+                    {link.label}
+                  </a>
+                )
+              )}
             </div>
           </motion.div>
         )}
