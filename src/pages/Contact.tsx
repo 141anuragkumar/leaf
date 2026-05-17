@@ -30,8 +30,8 @@ const Contact = () => {
 
   const info = [
     { icon: Mail, label: "Email", value: "support@leaf.com" },
-    { icon: Phone, label: "Phone", value: "+91 98765 43210" },
-    { icon: MapPin, label: "Address", value: "Bengaluru, India" },
+    { icon: Phone, label: "Phone", value: "+91 7355605534" },
+    { icon: MapPin, label: "Address", value: "Greater Noida, India" },
   ];
 
   return (

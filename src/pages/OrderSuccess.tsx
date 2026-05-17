@@ -63,28 +63,28 @@ const OrderSuccess = () => {
     const orderShort = order.id.slice(0, 8).toUpperCase();
 
     const lines: string[] = [];
-    lines.push(`🎉 *Order Confirmed - NovaTech*`);
+    lines.push(`*Order Confirmed - NovaTech*`);
     lines.push(``);
     lines.push(`Hi ${order.full_name || "there"}!`);
     lines.push(`Your order has been placed successfully.`);
     lines.push(``);
-    lines.push(`🧾 *Order ID:* #${orderShort}`);
-    lines.push(`🚚 *Tracking ID:* ${trackingId}`);
-    lines.push(`💳 *Payment:* ${order.payment_method?.toUpperCase()} (${order.status})`);
-    lines.push(`💰 *Total:* ₹${Number(order.total_amount).toFixed(2)}`);
+    lines.push(`*Order ID:* #${orderShort}`);
+    lines.push(`*Tracking ID:* ${trackingId}`);
+    lines.push(`*Payment:* ${order.payment_method?.toUpperCase()} (${order.status})`);
+    lines.push(`*Total:* ₹${Number(order.total_amount).toFixed(2)}`);
     lines.push(``);
-    lines.push(`📦 *Products (${items.length}):*`);
+    lines.push(`*Products (${items.length}):*`);
     items.forEach((it, i) => {
       const img = resolveProductImage(it.product_id);
       lines.push(`${i + 1}. ${it.product_name}`);
       lines.push(`    Qty: ${it.quantity} × ₹${Number(it.price).toFixed(2)}`);
-      if (img) lines.push(`    📷 ${img}`);
+      if (img) lines.push(`     ${img}`);
     });
     lines.push(``);
-    lines.push(`📍 *Shipping to:* ${order.shipping_address || ""}`);
+    lines.push(`*Shipping to:* ${order.shipping_address || ""}`);
     lines.push(``);
-    lines.push(`🔍 Track your order anytime in *My Orders*.`);
-    lines.push(`Thank you for shopping with NovaTech! 🛍️`);
+    lines.push(`Track your order anytime in *My Orders*.`);
+    lines.push(`Thank you for shopping with NovaTech! `);
 
     const msg = encodeURIComponent(lines.join("\n"));
     // Use web.whatsapp.com on desktop, wa.me on mobile (some networks block api.whatsapp.com which wa.me redirects to)
@@ -101,7 +101,7 @@ const OrderSuccess = () => {
     }
     const link = buildWhatsAppLink();
     window.open(link, "_blank", "noopener,noreferrer");
-    toast.success("WhatsApp khul raha hai — message ready hai, bas Send dabao");
+    toast.success("Click here to send order details on WhatsApp");
   };
 
   const trackingId = order ? buildTrackingId(order.id) : "";
@@ -125,7 +125,7 @@ const OrderSuccess = () => {
 
         <div className="space-y-2">
           <h1 className="font-display text-3xl font-bold text-foreground">Order Confirmed!</h1>
-          <p className="text-muted-foreground">Thank you for shopping with NovaTech 🎉</p>
+          <p className="text-muted-foreground">Thank you for shopping with NovaTech</p>
         </div>
 
         {order && (
