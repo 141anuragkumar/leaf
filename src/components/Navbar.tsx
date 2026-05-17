@@ -42,8 +42,8 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
   const navLinks = [
     { label: "Home", href: resolveHref("#home"), isRoute: false },
     { label: "Products", href: "/products", isRoute: true },
-    { label: "Contact", href: resolveHref("#contact"), isRoute: false },
-    { label: "About", href: resolveHref("#about"), isRoute: false },
+    { label: "About", href: "/about", isRoute: true },
+    { label: "Contact", href: "/contact", isRoute: true },
   ];
 
   return (
