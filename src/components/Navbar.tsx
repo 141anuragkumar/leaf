@@ -43,6 +43,9 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
       if (companyRef.current && !companyRef.current.contains(event.target as Node)) {
         setCompanyOpen(false);
       }
+      if (supportRef.current && !supportRef.current.contains(event.target as Node)) {
+        setSupportOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
