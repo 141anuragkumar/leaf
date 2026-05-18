@@ -23,6 +23,9 @@ import Contact from "./pages/Contact.tsx";
 import Careers from "./pages/Careers.tsx";
 import Press from "./pages/Press.tsx";
 import Blog from "./pages/Blog.tsx";
+import HelpCenter from "./pages/HelpCenter.tsx";
+import Returns from "./pages/Returns.tsx";
+import Warranty from "./pages/Warranty.tsx";
 
 const queryClient = new QueryClient();
 
