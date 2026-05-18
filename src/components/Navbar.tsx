@@ -18,11 +18,13 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [companyOpen, setCompanyOpen] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
   const [user, setUser] = useState<SupabaseUser | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const isHome = location.pathname === "/";
   const companyRef = useRef<HTMLDivElement>(null);
+  const supportRef = useRef<HTMLDivElement>(null);
 
   const resolveHref = (hash: string) => (isHome ? hash : `/${hash}`);
 
