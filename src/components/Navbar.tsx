@@ -157,12 +157,43 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
             </AnimatePresence>
           </div>
 
-          <Link
-            to="/contact"
-            className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-300"
-          >
-            Contact
-          </Link>
+          {/* Support Dropdown */}
+          <div ref={supportRef} className="relative">
+            <button
+              onClick={() => setSupportOpen(!supportOpen)}
+              className="flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-300"
+            >
+              Support
+              <motion.span
+                animate={{ rotate: supportOpen ? 180 : 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <ChevronDown className="w-4 h-4" />
+              </motion.span>
+            </button>
+            <AnimatePresence>
+              {supportOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8, scale: 0.95 }}
+                  transition={{ duration: 0.2 }}
+                  className="absolute top-full left-0 mt-2 w-44 glass rounded-xl border border-border/40 shadow-lg overflow-hidden"
+                >
+                  {supportLinks.map((link) => (
+                    <Link
+                      key={link.label}
+                      to={link.href}
+                      onClick={() => setSupportOpen(false)}
+                      className="block px-4 py-2.5 text-sm text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
 
         {/* Actions */}
