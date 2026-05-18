@@ -301,13 +301,19 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
                   </Link>
                 ))}
               </div>
-              <Link
-                to="/contact"
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-sm font-medium text-muted-foreground hover:text-primary py-2"
-              >
-                Contact
-              </Link>
+              <div className="border-t border-border/30 pt-2">
+                <span className="text-xs uppercase tracking-wide text-muted-foreground px-2">Support</span>
+                {supportLinks.map((link) => (
+                  <Link
+                    key={link.label}
+                    to={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block text-sm font-medium text-muted-foreground hover:text-primary py-2 px-2"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
             </div>
           </motion.div>
         )}
