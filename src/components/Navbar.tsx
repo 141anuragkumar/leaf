@@ -68,6 +68,13 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
     { label: "Blog", href: "/blog" },
   ];
 
+  const supportLinks = [
+    { label: "Help Center", href: "/help-center" },
+    { label: "Returns", href: "/returns" },
+    { label: "Warranty", href: "/warranty" },
+    { label: "Contact", href: "/contact" },
+  ];
+
   return (
     <motion.nav
       initial={{ y: -80 }}
