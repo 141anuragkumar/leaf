@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingCart, Search, Menu, X, User, LogOut } from "lucide-react";
+import { ShoppingCart, Search, Menu, X, User, LogOut, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/CartContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,13 +14,15 @@ type NavbarProps = {
 
 const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
   const { totalItems, setIsOpen } = useCart();
-  
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [companyOpen, setCompanyOpen] = useState(false);
   const [user, setUser] = useState<SupabaseUser | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const isHome = location.pathname === "/";
+  const companyRef = useRef<HTMLDivElement>(null);
 
   const resolveHref = (hash: string) => (isHome ? hash : `/${hash}`);
 
@@ -34,6 +36,16 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
     return () => subscription.unsubscribe();
   }, []);
 
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (companyRef.current && !companyRef.current.contains(event.target as Node)) {
+        setCompanyOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   const handleLogout = async () => {
     await supabase.auth.signOut();
     setUser(null);
@@ -42,8 +54,13 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
   const navLinks = [
     { label: "Home", href: resolveHref("#home"), isRoute: false },
     { label: "Products", href: "/products", isRoute: true },
-    { label: "Company", href: "/about", isRoute: true },
-    { label: "Contact", href: "/contact", isRoute: true },
+  ];
+
+  const companyLinks = [
+    { label: "About Us", href: "/about" },
+    { label: "Careers", href: "/careers" },
+    { label: "Press", href: "/press" },
+    { label: "Blog", href: "/blog" },
   ];
 
   return (
@@ -56,22 +73,14 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
       <div className="container mx-auto px-5 h-16 flex items-center justify-between">
         {/* Logo */}
         <a href="#home" className="flex items-center gap-1 group">
-          <img 
-          // brand logo as image 
-            src="/images/leaf.png" 
-            alt="logo" 
+          <img
+            src="/images/leaf.png"
+            alt="logo"
             className="h-10 w-auto object-contain transition duration-300 group-hover:drop-shadow-[0_0_50px_#00ffcc]"
           />
-            {/* Brand name as image */}
-          {/* <span className="font-display font-bold text-lg text-foreground">
-            LEAF<span className="text-primary">PREMIUM</span>
-          </span> */}
-
-          {/* Brand name as image */}
-
-          <img 
-            src="/images/brandname.jpg" 
-            alt="brand" 
+          <img
+            src="/images/brandname.jpg"
+            alt="brand"
             className="h-12 object-contain transition duration-300 group-hover:drop-shadow-[0_0_50px_#00ffcc]"
           />
         </a>
@@ -97,6 +106,51 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
               </a>
             )
           )}
+
+          {/* Company Dropdown */}
+          <div ref={companyRef} className="relative">
+            <button
+              onClick={() => setCompanyOpen(!companyOpen)}
+              className="flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-300"
+            >
+              Company
+              <motion.span
+                animate={{ rotate: companyOpen ? 180 : 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <ChevronDown className="w-4 h-4" />
+              </motion.span>
+            </button>
+            <AnimatePresence>
+              {companyOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8, scale: 0.95 }}
+                  transition={{ duration: 0.2 }}
+                  className="absolute top-full left-0 mt-2 w-44 glass rounded-xl border border-border/40 shadow-lg overflow-hidden"
+                >
+                  {companyLinks.map((link) => (
+                    <Link
+                      key={link.label}
+                      to={link.href}
+                      onClick={() => setCompanyOpen(false)}
+                      className="block px-4 py-2.5 text-sm text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          <Link
+            to="/contact"
+            className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-300"
+          >
+            Contact
+          </Link>
         </div>
 
         {/* Actions */}
@@ -191,6 +245,26 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
                   </a>
                 )
               )}
+              <div className="border-t border-border/30 pt-2">
+                <span className="text-xs uppercase tracking-wide text-muted-foreground px-2">Company</span>
+                {companyLinks.map((link) => (
+                  <Link
+                    key={link.label}
+                    to={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block text-sm font-medium text-muted-foreground hover:text-primary py-2 px-2"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+              <Link
+                to="/contact"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-sm font-medium text-muted-foreground hover:text-primary py-2"
+              >
+                Contact
+              </Link>
             </div>
           </motion.div>
         )}
