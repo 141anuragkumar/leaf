@@ -61,10 +61,13 @@ const Footer = () => (
           <h4 className="font-display font-semibold text-foreground mb-3">Company</h4>
           <ul className="space-y-2">
             {companyLinks.map((link) => (
-              <li key={link}>
-                <a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                  {link}
-                </a>
+              <li key={link.label}>
+                <Link
+                  to={link.route}
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
+                  {link.label}
+                </Link>
               </li>
             ))}
           </ul>
