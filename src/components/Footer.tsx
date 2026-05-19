@@ -7,8 +7,19 @@ const productLinks = [
   { label: "Gadgets", category: "gadgets" },
 ];
 
-const companyLinks = ["About Us", "Careers", "Press", "Blog"];
-const supportLinks = ["Help Center", "Returns", "Warranty", "Contact"];
+const companyLinks = [
+  { label: "About Us", route: "/about" },
+  { label: "Careers", route: "/careers" },
+  { label: "Press", route: "/press" },
+  { label: "Blog", route: "/blog" },
+];
+
+const supportLinks = [
+  { label: "Help Center", route: "/help-center" },
+  { label: "Returns", route: "/returns" },
+  { label: "Warranty", route: "/warranty" },
+  { label: "Contact", route: "/contact" },
+];
 
 const Footer = () => (
   <footer id="contact" className="border-t border-border/30 py-12">
