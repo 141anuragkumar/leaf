@@ -63,7 +63,7 @@ const OrderSuccess = () => {
     const orderShort = order.id.slice(0, 8).toUpperCase();
 
     const lines: string[] = [];
-    lines.push(`*Order Confirmed - NovaTech*`);
+    lines.push(`*Order Confirmed - Leaf*`);
     lines.push(``);
     lines.push(`Hi ${order.full_name || "there"}!`);
     lines.push(`Your order has been placed successfully.`);
@@ -84,7 +84,7 @@ const OrderSuccess = () => {
     lines.push(`*Shipping to:* ${order.shipping_address || ""}`);
     lines.push(``);
     lines.push(`Track your order anytime in *My Orders*.`);
-    lines.push(`Thank you for shopping with NovaTech! `);
+    lines.push(`Thank you for shopping with Leaf! `);
 
     const msg = encodeURIComponent(lines.join("\n"));
     // Use web.whatsapp.com on desktop, wa.me on mobile (some networks block api.whatsapp.com which wa.me redirects to)
@@ -125,7 +125,7 @@ const OrderSuccess = () => {
 
         <div className="space-y-2">
           <h1 className="font-display text-3xl font-bold text-foreground">Order Confirmed!</h1>
-          <p className="text-muted-foreground">Thank you for shopping with NovaTech</p>
+          <p className="text-muted-foreground">Thank you for shopping with Leaf</p>
         </div>
 
         {order && (

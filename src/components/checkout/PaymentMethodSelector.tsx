@@ -80,7 +80,7 @@ const PaymentMethodSelector = ({ value, onChange, onDetailsChange, amount }: Pro
     toast.success("UPI ID verified ✓");
   };
 
-  const upiQrPayload = `upi://pay?pa=novatech@upi&pn=NovaTech&am=${amount.toFixed(2)}&cu=INR&tn=Order Payment`;
+  const upiQrPayload = `upi://pay?pa=Leaf@upi&pn=Leaf&am=${amount.toFixed(2)}&cu=INR&tn=Order Payment`;
 
   // ===== Card =====
   const formatCardNumber = (v: string) =>
@@ -272,7 +272,7 @@ const PaymentMethodSelector = ({ value, onChange, onDetailsChange, amount }: Pro
               <div className="p-2 bg-white rounded-lg">
                 <QRCodeSVG value={upiQrPayload} size={120} />
               </div>
-              <p className="text-[10px] text-muted-foreground">Pay ₹{amount.toFixed(2)} to NovaTech</p>
+              <p className="text-[10px] text-muted-foreground">Pay ₹{amount.toFixed(2)} to Leaf</p>
             </div>
           </motion.div>
         )}
