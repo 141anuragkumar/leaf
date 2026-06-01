@@ -40,6 +40,20 @@ const Footer = () => (
             </span>
           </div>
           <p className="text-sm text-muted-foreground">Premium audio & smart gadgets for the modern audiophile.</p>
+          <div className="flex items-center gap-3 mt-4">
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Instagram">
+              <Instagram size={20} />
+            </a>
+            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Twitter/X">
+              <Twitter size={20} />
+            </a>
+            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Facebook">
+              <Facebook size={20} />
+            </a>
+            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors" aria-label="YouTube">
+              <Youtube size={20} />
+            </a>
+          </div>
         </div>
 
         <div>
