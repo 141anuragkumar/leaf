@@ -16,6 +16,7 @@ import UsersPage from "./pages/admin/UsersPage.tsx";
 import ProductsPage from "./pages/admin/ProductsPage.tsx";
 import AnalyticsPage from "./pages/admin/AnalyticsPage.tsx";
 import AdsPage from "./pages/admin/AdsPage.tsx";
+import BannersPage from "./pages/admin/BannersPage.tsx";
 import Checkout from "./pages/Checkout.tsx";
 import OrderSuccess from "./pages/OrderSuccess.tsx";
 import About from "./pages/About.tsx";
@@ -56,6 +57,7 @@ const App = () => (
             <Route path="/admin/products" element={<ProductsPage />} />
             <Route path="/admin/analytics" element={<AnalyticsPage />} />
             <Route path="/admin/ads" element={<AdsPage />} />
+            <Route path="/admin/banners" element={<BannersPage />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/order-success/:id" element={<OrderSuccess />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
