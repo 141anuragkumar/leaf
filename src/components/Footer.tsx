@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Instagram, Twitter, Facebook, Youtube } from "lucide-react";
 
 const productLinks = [
   { label: "Earbuds", category: "earbuds" },
