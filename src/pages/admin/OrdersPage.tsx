@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -113,8 +114,7 @@ export default function OrdersPage() {
               </TableHeader>
               <TableBody>
                 {orders.map((o) => (
-                  <>
-                    <TableRow key={o.id} className="cursor-pointer" onClick={() => toggleExpand(o.id)}>
+                  <Fragment key={o.id}>
                       <TableCell>
                         <Button variant="ghost" size="icon" className="h-6 w-6">
                           {expanded === o.id ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
