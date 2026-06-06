@@ -156,9 +156,12 @@ export default function BannersPage() {
                 <CardContent className="p-4 space-y-2">
                   <div className="flex items-center justify-between">
                     <h3 className="font-semibold text-foreground">{b.title}</h3>
-                    <span className={`text-xs px-2 py-0.5 rounded-full ${b.is_active ? "bg-green-500/20 text-green-400" : "bg-muted text-muted-foreground"}`}>
-                      {b.is_active ? "Active" : "Inactive"}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className={`text-xs ${b.is_active ? "text-green-400" : "text-muted-foreground"}`}>
+                        {b.is_active ? "Active" : "Inactive"}
+                      </span>
+                      <Switch checked={b.is_active} onCheckedChange={(v) => toggleActive(b.id, v)} />
+                    </div>
                   </div>
                   {b.description && <p className="text-sm text-muted-foreground line-clamp-2">{b.description}</p>}
                   {b.link_url && (
