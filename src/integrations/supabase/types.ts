@@ -415,6 +415,17 @@ export type Database = {
         }
         Returns: boolean
       }
+      validate_coupon: {
+        Args: { _code: string; _order_total: number }
+        Returns: {
+          code: string
+          discount_amount: number
+          discount_type: string
+          discount_value: number
+          id: string
+          max_discount: number
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
