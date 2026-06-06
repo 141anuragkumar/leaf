@@ -232,6 +232,57 @@ export type Database = {
         }
         Relationships: []
       }
+      products_db: {
+        Row: {
+          badge: string | null
+          category: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          image_url: string | null
+          in_stock: boolean
+          name: string
+          original_price: number | null
+          price: number
+          rating: number | null
+          stock_quantity: number
+          updated_at: string
+        }
+        Insert: {
+          badge?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          in_stock?: boolean
+          name: string
+          original_price?: number | null
+          price?: number
+          rating?: number | null
+          stock_quantity?: number
+          updated_at?: string
+        }
+        Update: {
+          badge?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          in_stock?: boolean
+          name?: string
+          original_price?: number | null
+          price?: number
+          rating?: number | null
+          stock_quantity?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           address: string | null
@@ -379,6 +430,30 @@ export type Database = {
           state?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          contact_email: string | null
+          id: number
+          logo_url: string | null
+          site_name: string
+          updated_at: string
+        }
+        Insert: {
+          contact_email?: string | null
+          id?: number
+          logo_url?: string | null
+          site_name?: string
+          updated_at?: string
+        }
+        Update: {
+          contact_email?: string | null
+          id?: number
+          logo_url?: string | null
+          site_name?: string
+          updated_at?: string
         }
         Relationships: []
       }
