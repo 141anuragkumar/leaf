@@ -77,6 +77,12 @@ export default function BannersPage() {
     fetchBanners();
   };
 
+  const toggleActive = async (id: string, is_active: boolean) => {
+    await (supabase as any).from("promo_banners").update({ is_active }).eq("id", id);
+    setBanners((prev) => prev.map((b) => b.id === id ? { ...b, is_active } : b));
+    toast({ title: is_active ? "Banner activated" : "Banner deactivated" });
+  };
+
   return (
     <AdminLayout>
       <div className="space-y-6">
