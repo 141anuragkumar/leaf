@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 type Banner = {
@@ -44,6 +44,10 @@ const PromoBanners = () => {
       <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/50 to-transparent" />
       <div className="absolute inset-0 flex items-center">
         <div className="px-6 md:px-12 max-w-xl">
+          <div className="flex items-center gap-2 mb-2">
+            <Sparkles className="w-4 h-4 text-primary" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-primary">Featured</span>
+          </div>
           <h3 className="font-display text-2xl md:text-4xl font-bold mb-2 text-foreground">{current.title}</h3>
           {current.description && (
             <p className="text-sm md:text-base text-muted-foreground">{current.description}</p>
@@ -56,7 +60,7 @@ const PromoBanners = () => {
   return (
     <section className="py-12">
       <div className="container mx-auto px-4">
-        <div className="relative rounded-2xl overflow-hidden border border-border/40 h-56 md:h-72 group">
+        <div className="relative rounded-2xl overflow-hidden border border-border/40 h-56 md:h-80 group">
           <AnimatePresence mode="wait">
             <motion.div
               key={current.id}
