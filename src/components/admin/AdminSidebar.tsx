@@ -1,6 +1,6 @@
-import { LayoutDashboard, Users, Package, BarChart3, Megaphone, Image as ImageIcon, ArrowLeft } from "lucide-react";
+import { LayoutDashboard, Users, Package, BarChart3, Megaphone, Image as ImageIcon, ArrowLeft, ShoppingCart, Settings } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   Sidebar,
   SidebarContent,
@@ -18,9 +18,11 @@ const items = [
   { title: "Dashboard", url: "/admin", icon: LayoutDashboard },
   { title: "Users", url: "/admin/users", icon: Users },
   { title: "Products", url: "/admin/products", icon: Package },
+  { title: "Orders", url: "/admin/orders", icon: ShoppingCart },
   { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
   { title: "Ad Campaigns", url: "/admin/ads", icon: Megaphone },
   { title: "Ad Banners", url: "/admin/banners", icon: ImageIcon },
+  { title: "Settings", url: "/admin/settings", icon: Settings },
 ];
 
 export function AdminSidebar() {
