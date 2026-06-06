@@ -115,6 +115,7 @@ export default function OrdersPage() {
               <TableBody>
                 {orders.map((o) => (
                   <Fragment key={o.id}>
+                    <TableRow className="cursor-pointer" onClick={() => toggleExpand(o.id)}>
                       <TableCell>
                         <Button variant="ghost" size="icon" className="h-6 w-6">
                           {expanded === o.id ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
