@@ -20,7 +20,7 @@ const items = [
   { title: "Products", url: "/admin/products", icon: Package },
   { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
   { title: "Ad Campaigns", url: "/admin/ads", icon: Megaphone },
-  { title: "Promo Banners", url: "/admin/banners", icon: ImageIcon },
+  { title: "Ad Banners", url: "/admin/banners", icon: ImageIcon },
 ];
 
 export function AdminSidebar() {

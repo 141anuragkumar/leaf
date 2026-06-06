@@ -10,7 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, Loader2, ExternalLink } from "lucide-react";
+import { Plus, Trash2, Loader2, ExternalLink } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 type Banner = {
@@ -36,7 +36,6 @@ export default function BannersPage() {
   const [banners, setBanners] = useState<Banner[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editing, setEditing] = useState<Banner | null>(null);
   const [form, setForm] = useState(emptyForm);
   const { toast } = useToast();
 
@@ -65,30 +64,11 @@ export default function BannersPage() {
       display_order: form.display_order,
     };
 
-    if (editing) {
-      await (supabase as any).from("promo_banners").update(payload).eq("id", editing.id);
-      toast({ title: "Banner updated!" });
-    } else {
-      await (supabase as any).from("promo_banners").insert({ ...payload, created_by: session.user.id });
-      toast({ title: "Banner created!" });
-    }
+    await (supabase as any).from("promo_banners").insert({ ...payload, created_by: session.user.id });
+    toast({ title: "Banner added!" });
     setDialogOpen(false);
-    setEditing(null);
     setForm(emptyForm);
     fetchBanners();
-  };
-
-  const handleEdit = (b: Banner) => {
-    setEditing(b);
-    setForm({
-      title: b.title,
-      description: b.description || "",
-      image_url: b.image_url,
-      link_url: b.link_url || "",
-      is_active: b.is_active,
-      display_order: b.display_order,
-    });
-    setDialogOpen(true);
   };
 
   const handleDelete = async (id: string) => {
@@ -102,31 +82,31 @@ export default function BannersPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-display font-bold text-foreground">Promo Banners</h1>
-            <p className="text-sm text-muted-foreground">Share your own ad banners on the homepage</p>
+            <h1 className="text-2xl font-display font-bold text-foreground">Ad / Festival Banners</h1>
+            <p className="text-sm text-muted-foreground">Add promotional banners for festivals, sales, or ads. They appear on the homepage.</p>
           </div>
           <Dialog open={dialogOpen} onOpenChange={(open) => {
             setDialogOpen(open);
-            if (!open) { setEditing(null); setForm(emptyForm); }
+            if (!open) setForm(emptyForm);
           }}>
             <DialogTrigger asChild>
-              <Button><Plus className="w-4 h-4 mr-1" /> New Banner</Button>
+              <Button><Plus className="w-4 h-4 mr-1" /> Add Banner</Button>
             </DialogTrigger>
             <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>{editing ? "Edit" : "New"} Banner</DialogTitle>
+                <DialogTitle>Add New Banner</DialogTitle>
               </DialogHeader>
               <div className="grid gap-4 py-2">
                 <div>
-                  <Label>Title</Label>
-                  <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+                  <Label>Title *</Label>
+                  <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Diwali Sale, Summer Fest..." />
                 </div>
                 <div>
                   <Label>Description</Label>
-                  <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+                  <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Short description for the banner..." />
                 </div>
                 <div>
-                  <Label>Image URL</Label>
+                  <Label>Banner Image URL *</Label>
                   <Input value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} placeholder="https://..." />
                   {form.image_url && (
                     <img src={form.image_url} alt="preview" className="mt-2 w-full h-32 object-cover rounded-md border border-border" />
@@ -147,7 +127,7 @@ export default function BannersPage() {
                   </div>
                 </div>
                 <Button onClick={handleSave} disabled={!form.title || !form.image_url}>
-                  {editing ? "Update" : "Create"} Banner
+                  Add Banner
                 </Button>
               </div>
             </DialogContent>
@@ -159,11 +139,11 @@ export default function BannersPage() {
         ) : banners.length === 0 ? (
           <Card className="bg-card border-border">
             <CardContent className="py-12 text-center text-muted-foreground">
-              No banners yet. Create your first banner to display on the homepage!
+              No banners yet. Add your first banner to display on the homepage!
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {banners.map((b) => (
               <Card key={b.id} className="bg-card border-border overflow-hidden">
                 <img src={b.image_url} alt={b.title} className="w-full h-40 object-cover" />
@@ -180,14 +160,9 @@ export default function BannersPage() {
                       <ExternalLink className="w-3 h-3" /> {b.link_url}
                     </a>
                   )}
-                  <div className="flex gap-2 pt-2">
-                    <Button variant="outline" size="sm" onClick={() => handleEdit(b)}>
-                      <Pencil className="w-3 h-3 mr-1" /> Edit
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => handleDelete(b.id)}>
-                      <Trash2 className="w-3 h-3 mr-1 text-destructive" /> Delete
-                    </Button>
-                  </div>
+                  <Button variant="outline" size="sm" className="w-full mt-2" onClick={() => handleDelete(b.id)}>
+                    <Trash2 className="w-3 h-3 mr-1 text-destructive" /> Delete
+                  </Button>
                 </CardContent>
               </Card>
             ))}
