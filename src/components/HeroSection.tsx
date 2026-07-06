@@ -1,6 +1,27 @@
-import { motion } from "framer-motion";
+import { motion, useInView, useMotionValue, useTransform, animate } from "framer-motion";
 import { ArrowRight, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useEffect, useRef } from "react";
+
+const AnimatedNumber = ({ value, suffix = "" }: { value: number; suffix?: string }) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true });
+  const count = useMotionValue(0);
+  const rounded = useTransform(count, (v) => `${Math.floor(v).toLocaleString()}${suffix}`);
+
+  useEffect(() => {
+    if (inView) {
+      const controls = animate(count, value, { duration: 2, ease: "easeOut" });
+      return controls.stop;
+    }
+  }, [inView, value]);
+
+  useEffect(() => rounded.on("change", (v) => {
+    if (ref.current) ref.current.textContent = v;
+  }), [rounded]);
+
+  return <span ref={ref}>0{suffix}</span>;
+};
 
 const HeroSection = () => {
   return (
