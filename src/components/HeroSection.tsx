@@ -86,12 +86,14 @@ const HeroSection = () => {
             className="flex gap-12 mt-16"
           >
             {[
-              { label: "Products", value: "50+" },
-              { label: "Happy Users", value: "100K+" },
-              { label: "Awards", value: "15+" },
+              { label: "Products", value: 50, suffix: "+" },
+              { label: "Happy Users", value: 100000, suffix: "+" },
+              { label: "Awards", value: 15, suffix: "+" },
             ].map((stat) => (
               <div key={stat.label}>
-                <div className="font-display text-2xl md:text-3xl font-bold text-primary">{stat.value}</div>
+                <div className="font-display text-2xl md:text-3xl font-bold text-primary">
+                  <AnimatedNumber value={stat.value} suffix={stat.suffix} />
+                </div>
                 <div className="text-sm text-muted-foreground">{stat.label}</div>
               </div>
             ))}
