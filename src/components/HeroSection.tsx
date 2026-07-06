@@ -3,22 +3,25 @@ import { ArrowRight, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEffect, useRef } from "react";
 
-const AnimatedNumber = ({ value, suffix = "" }: { value: number; suffix?: string }) => {
+const AnimatedNumber = ({ value, suffix = "", format }: { value: number; suffix?: string; format?: (n: number) => string }) => {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
   const count = useMotionValue(0);
-  const rounded = useTransform(count, (v) => `${Math.floor(v).toLocaleString()}${suffix}`);
 
   useEffect(() => {
-    if (inView) {
-      const controls = animate(count, value, { duration: 2, ease: "easeOut" });
-      return controls.stop;
-    }
+    if (!inView) return;
+    const controls = animate(count, value, {
+      duration: 2,
+      ease: "easeOut",
+      onUpdate: (v) => {
+        if (ref.current) {
+          const n = Math.floor(v);
+          ref.current.textContent = `${format ? format(n) : n.toLocaleString()}${suffix}`;
+        }
+      },
+    });
+    return controls.stop;
   }, [inView, value]);
-
-  useEffect(() => rounded.on("change", (v) => {
-    if (ref.current) ref.current.textContent = v;
-  }), [rounded]);
 
   return <span ref={ref}>0{suffix}</span>;
 };
