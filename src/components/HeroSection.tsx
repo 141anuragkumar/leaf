@@ -90,7 +90,7 @@ const HeroSection = () => {
           >
             {[
               { label: "Products", value: 50, suffix: "+" },
-              { label: "Happy Users", value: 100000, suffix: "+" },
+              { label: "Happy Users", value: 100, suffix: "K+" },
               { label: "Awards", value: 15, suffix: "+" },
             ].map((stat) => (
               <div key={stat.label}>
