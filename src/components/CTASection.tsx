@@ -14,12 +14,24 @@ const CTASection = () => (
         <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-card to-primary/10" />
         <div className="absolute inset-0 border border-primary/20 rounded-2xl" />
         <div className="relative z-10">
-          <h2 className="font-display text-3xl md:text-5xl font-bold mb-4">
+          <motion.h2
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.7 }}
+            className="font-display text-3xl md:text-5xl font-bold mb-4"
+          >
             Ready to Upgrade Your <span className="text-gradient">Sound</span>?
-          </h2>
-          <p className="text-muted-foreground max-w-md mx-auto mb-8">
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.7, delay: 0.15 }}
+            className="text-muted-foreground max-w-md mx-auto mb-8"
+          >
             Join 100,000+ audiophiles who trust Leaf for their premium audio experience.
-          </p>
+          </motion.p>
           <div className="flex flex-wrap justify-center gap-4">
             <Button variant="hero" size="lg" onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}>
               Shop Now <ArrowRight className="w-5 h-5" />
