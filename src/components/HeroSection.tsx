@@ -27,15 +27,24 @@ const AnimatedNumber = ({ value, suffix = "", format }: { value: number; suffix?
 };
 
 const HeroSection = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const textY = useTransform(scrollYProgress, [0, 1], ["0%", "60%"]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
+
   return (
-    <section id="home" className="relative min-h-screen flex items-center overflow-hidden">
+    <section ref={sectionRef} id="home" className="relative min-h-screen flex items-center overflow-hidden">
       {/* Background */}
-      <div className="absolute inset-0">
+      <motion.div className="absolute inset-0" style={{ y: bgY }}>
         <img src="/images/hero-bg.jpg" alt="" className="w-full h-full object-cover opacity-40" />
         <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/50 to-background" />
-      </div>
+      </motion.div>
 
-      <div className="container mx-auto px-4 relative z-10 pt-20">
+      <motion.div className="container mx-auto px-4 relative z-10 pt-20" style={{ y: textY, opacity: textOpacity }}>
         <div className="max-w-3xl">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
