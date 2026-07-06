@@ -34,7 +34,7 @@ const Auth = () => {
       .eq("role", "admin")
       .maybeSingle();
     if (data) {
-      navigate("/admin");
+      navigate("/admin/dashboard");
     } else {
       navigate("/");
     }
@@ -77,7 +77,7 @@ const Auth = () => {
             .maybeSingle();
           if (roleData) {
             toast.success("Welcome back, Admin!");
-            navigate("/admin");
+            navigate("/admin/dashboard");
           } else {
             toast.success("Welcome back!");
             navigate("/");

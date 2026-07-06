@@ -18,6 +18,7 @@ import AnalyticsPage from "./pages/admin/AnalyticsPage.tsx";
 import AdsPage from "./pages/admin/AdsPage.tsx";
 import BannersPage from "./pages/admin/BannersPage.tsx";
 import OrdersPage from "./pages/admin/OrdersPage.tsx";
+import AdminRoute from "./components/AdminRoute.tsx";
 import SettingsPage from "./pages/admin/SettingsPage.tsx";
 import Checkout from "./pages/Checkout.tsx";
 import OrderSuccess from "./pages/OrderSuccess.tsx";
@@ -54,14 +55,15 @@ const App = () => (
             <Route path="/help-center" element={<HelpCenter />} />
             <Route path="/returns" element={<Returns />} />
             <Route path="/warranty" element={<Warranty />} />
-            <Route path="/admin" element={<AdminDashboard />} />
-            <Route path="/admin/users" element={<UsersPage />} />
-            <Route path="/admin/products" element={<ProductsPage />} />
-            <Route path="/admin/analytics" element={<AnalyticsPage />} />
-            <Route path="/admin/ads" element={<AdsPage />} />
-            <Route path="/admin/banners" element={<BannersPage />} />
-            <Route path="/admin/orders" element={<OrdersPage />} />
-            <Route path="/admin/settings" element={<SettingsPage />} />
+            <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+            <Route path="/admin/dashboard" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+            <Route path="/admin/users" element={<AdminRoute><UsersPage /></AdminRoute>} />
+            <Route path="/admin/products" element={<AdminRoute><ProductsPage /></AdminRoute>} />
+            <Route path="/admin/analytics" element={<AdminRoute><AnalyticsPage /></AdminRoute>} />
+            <Route path="/admin/ads" element={<AdminRoute><AdsPage /></AdminRoute>} />
+            <Route path="/admin/banners" element={<AdminRoute><BannersPage /></AdminRoute>} />
+            <Route path="/admin/orders" element={<AdminRoute><OrdersPage /></AdminRoute>} />
+            <Route path="/admin/settings" element={<AdminRoute><SettingsPage /></AdminRoute>} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/order-success/:id" element={<OrderSuccess />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
