@@ -3,13 +3,12 @@ import { ArrowRight, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEffect, useRef } from "react";
 
-const AnimatedNumber = ({ value, suffix = "", format }: { value: number; suffix?: string; format?: (n: number) => string }) => {
+const AnimatedNumber = ({ value, suffix = "", format, start }: { value: number; suffix?: string; format?: (n: number) => string; start: boolean }) => {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
   const count = useMotionValue(0);
 
   useEffect(() => {
-    if (!inView) return;
+    if (!start) return;
     const controls = animate(count, value, {
       duration: 2,
       ease: "easeOut",
@@ -21,7 +20,7 @@ const AnimatedNumber = ({ value, suffix = "", format }: { value: number; suffix?
       },
     });
     return controls.stop;
-  }, [inView, value]);
+  }, [start, value]);
 
   return <span ref={ref}>0{suffix}</span>;
 };
