@@ -88,6 +88,7 @@ const HeroSection = () => {
 
           {/* Stats */}
           <motion.div
+            ref={statsRef}
             {...slideUp}
             transition={{ ...slideUp.transition, delay: 0.5 }}
             className="flex gap-12 mt-16"
@@ -99,7 +100,7 @@ const HeroSection = () => {
             ].map((stat) => (
               <div key={stat.label}>
                 <div className="font-display text-2xl md:text-3xl font-bold text-primary">
-                  <AnimatedNumber value={stat.value} suffix={stat.suffix} />
+                  <AnimatedNumber value={stat.value} suffix={stat.suffix} start={statsInView} />
                 </div>
                 <div className="text-sm text-muted-foreground">{stat.label}</div>
               </div>
