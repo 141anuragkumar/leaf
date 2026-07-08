@@ -5,16 +5,25 @@ import { useCart } from "@/context/CartContext";
 import { useNavigate } from "react-router-dom";
 import type { Product } from "@/data/products";
 
-const ProductCard = ({ product, index }: { product: Product; index: number }) => {
+const cardVariants = {
+  hidden: { opacity: 0, y: 60 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.6,
+      ease: [0.25, 0.1, 0.25, 1],
+    },
+  },
+};
+
+const ProductCard = ({ product }: { product: Product; index?: number }) => {
   const { addToCart } = useCart();
   const navigate = useNavigate();
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
+      variants={cardVariants}
       whileHover={{ y: -8 }}
       className="group relative rounded-xl bg-card border border-border/50 overflow-hidden transition-all duration-500 hover:border-primary/30 hover:glow-border"
     >
