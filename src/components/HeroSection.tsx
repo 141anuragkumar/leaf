@@ -1,4 +1,4 @@
-import { motion, useInView, useMotionValue, animate, useScroll, useTransform } from "framer-motion";
+import { motion, useInView, useMotionValue, animate } from "framer-motion";
 import { ArrowRight, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEffect, useRef } from "react";
@@ -26,30 +26,27 @@ const AnimatedNumber = ({ value, suffix = "", format }: { value: number; suffix?
   return <span ref={ref}>0{suffix}</span>;
 };
 
-const HeroSection = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-  const textY = useTransform(scrollYProgress, [0, 1], ["0%", "60%"]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
+const slideUp = {
+  initial: { opacity: 0, y: 60 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-100px" },
+  transition: { duration: 0.8, ease: "easeOut" },
+};
 
+const HeroSection = () => {
   return (
-    <section ref={sectionRef} id="home" className="relative min-h-screen flex items-center overflow-hidden">
+    <section id="home" className="relative min-h-screen flex items-center overflow-hidden">
       {/* Background */}
-      <motion.div className="absolute inset-0" style={{ y: bgY }}>
+      <div className="absolute inset-0">
         <img src="/images/hero-bg.jpg" alt="" className="w-full h-full object-cover opacity-40" />
         <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/50 to-background" />
-      </motion.div>
+      </div>
 
-      <motion.div className="container mx-auto px-4 relative z-10 pt-20" style={{ y: textY, opacity: textOpacity }}>
+      <div className="container mx-auto px-4 relative z-10 pt-20">
         <div className="max-w-3xl">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
+            {...slideUp}
+            transition={{ ...slideUp.transition, delay: 0.1 }}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6"
           >
             <Zap className="w-4 h-4 text-primary" />
@@ -57,9 +54,8 @@ const HeroSection = () => {
           </motion.div>
 
           <motion.h1
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
+            {...slideUp}
+            transition={{ ...slideUp.transition, delay: 0.2 }}
             className="font-display text-5xl md:text-7xl font-bold leading-tight mb-6"
           >
             Sound Beyond
@@ -68,18 +64,16 @@ const HeroSection = () => {
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
+            {...slideUp}
+            transition={{ ...slideUp.transition, delay: 0.3 }}
             className="text-lg md:text-xl text-muted-foreground max-w-xl mb-8"
           >
             Discover premium audio devices and smart gadgets engineered for those who demand perfection.
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.8 }}
+            {...slideUp}
+            transition={{ ...slideUp.transition, delay: 0.4 }}
             className="flex flex-wrap gap-4"
           >
             <Button variant="hero" size="lg" onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}>
@@ -92,9 +86,8 @@ const HeroSection = () => {
 
           {/* Stats */}
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 1.2 }}
+            {...slideUp}
+            transition={{ ...slideUp.transition, delay: 0.5 }}
             className="flex gap-12 mt-16"
           >
             {[
@@ -111,7 +104,7 @@ const HeroSection = () => {
             ))}
           </motion.div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 };
