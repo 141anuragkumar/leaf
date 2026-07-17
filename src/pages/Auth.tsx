@@ -223,6 +223,15 @@ const Auth = () => {
               <div className="flex-1 h-px bg-border/50" />
             </div>
 
+            {/* Admin entry */}
+            <a
+              href="/admin/login"
+              className="mt-4 flex items-center justify-center gap-2 w-full h-12 rounded-lg border border-border/50 bg-secondary/30 text-sm font-medium text-foreground hover:bg-secondary/60 transition-colors"
+            >
+              <Shield className="w-4 h-4 text-primary" />
+              Admin Login
+            </a>
+
             {/* Google Sign-In */}
             <Button
               type="button"
