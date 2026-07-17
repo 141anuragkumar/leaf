@@ -143,7 +143,16 @@ const AdminLogin = () => {
             </Button>
           </form>
 
-          <div className="mt-6 text-center">
+          <div className="mt-4 text-center">
+            <a
+              href="/admin/forgot-password"
+              className="text-sm text-primary hover:underline transition-colors"
+            >
+              Forgot password?
+            </a>
+          </div>
+
+          <div className="mt-4 text-center">
             <a
               href="/auth"
               className="text-sm text-muted-foreground hover:text-primary transition-colors"

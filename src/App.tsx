@@ -13,6 +13,8 @@ import ProductDetail from "./pages/ProductDetail.tsx";
 import Products from "./pages/Products.tsx";
 import AdminDashboard from "./pages/admin/Dashboard.tsx";
 import AdminLogin from "./pages/admin/AdminLogin.tsx";
+import ForgotPassword from "./pages/admin/ForgotPassword.tsx";
+import ResetPassword from "./pages/ResetPassword.tsx";
 import UsersPage from "./pages/admin/UsersPage.tsx";
 import ProductsPage from "./pages/admin/ProductsPage.tsx";
 import AnalyticsPage from "./pages/admin/AnalyticsPage.tsx";
@@ -58,6 +60,8 @@ const App = () => (
             <Route path="/warranty" element={<Warranty />} />
             <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
             <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/admin/dashboard" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
             <Route path="/admin/users" element={<AdminRoute><UsersPage /></AdminRoute>} />
             <Route path="/admin/products" element={<AdminRoute><ProductsPage /></AdminRoute>} />
