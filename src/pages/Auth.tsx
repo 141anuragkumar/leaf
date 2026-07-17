@@ -148,20 +148,54 @@ const Auth = () => {
         {/* Card */}
         <div className="glass rounded-2xl p-8 glow-border">
           <motion.div
-            key={isLogin ? "login" : "signup"}
+            key={isForgot ? "forgot" : isLogin ? "login" : "signup"}
             initial={{ opacity: 0, x: isLogin ? -20 : 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.3 }}
           >
             <h1 className="text-2xl font-display font-bold text-foreground text-center mb-2">
-              {isLogin ? "Welcome Back" : "Create Account"}
+              {isForgot ? "Forgot Password" : isLogin ? "Welcome Back" : "Create Account"}
             </h1>
             <p className="text-muted-foreground text-sm text-center mb-6">
-              {isLogin
+              {isForgot
+                ? forgotSent
+                  ? "Reset link sent! Check your email inbox (and spam)."
+                  : "Enter your email and we'll send you a reset link."
+                : isLogin
                 ? "Sign in to access your cart and orders"
                 : "Join LEAF for the best audio experience"}
             </p>
 
+            {isForgot ? (
+              <>
+                {!forgotSent && (
+                  <form onSubmit={handleForgot} className="space-y-4">
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        type="email"
+                        placeholder="Email Address"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="pl-10 bg-secondary/50 border-border/50 focus:border-primary h-12"
+                        required
+                      />
+                    </div>
+                    <Button type="submit" variant="hero" className="w-full h-12" disabled={loading}>
+                      {loading ? "Sending..." : (<>Send reset link <ArrowRight className="w-4 h-4" /></>)}
+                    </Button>
+                  </form>
+                )}
+                <button
+                  type="button"
+                  onClick={() => { setIsForgot(false); setForgotSent(false); }}
+                  className="mt-6 mx-auto flex items-center gap-1 text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
+                  <ArrowLeft className="w-3 h-3" /> Back to sign in
+                </button>
+              </>
+            ) : (
+            <>
             <form onSubmit={handleSubmit} className="space-y-4">
               {!isLogin && (
                 <motion.div
@@ -213,6 +247,18 @@ const Auth = () => {
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+
+              {isLogin && (
+                <div className="text-right">
+                  <button
+                    type="button"
+                    onClick={() => setIsForgot(true)}
+                    className="text-sm text-primary hover:underline transition-colors"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+              )}
 
               <Button
                 type="submit"
@@ -283,6 +329,8 @@ const Auth = () => {
                 </button>
               </p>
             </div>
+            </>
+            )}
           </motion.div>
         </div>
       </motion.div>
