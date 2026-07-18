@@ -7,8 +7,19 @@ const productLinks = [
   { label: "Gadgets", category: "gadgets" },
 ];
 
-const companyLinks = ["About Us", "Careers", "Press", "Blog"];
-const supportLinks = ["Help Center", "Returns", "Warranty", "Contact"];
+const companyLinks = [
+  { label: "About Us", route: "/about" },
+  { label: "Careers", route: "/careers" },
+  { label: "Press", route: "/press" },
+  { label: "Blog", route: "/blog" },
+];
+
+const supportLinks = [
+  { label: "Help Center", route: "/help-center" },
+  { label: "Returns", route: "/returns" },
+  { label: "Warranty", route: "/warranty" },
+  { label: "Contact", route: "/contact" },
+];
 
 const Footer = () => (
   <footer id="contact" className="border-t border-border/30 py-12">
@@ -50,10 +61,13 @@ const Footer = () => (
           <h4 className="font-display font-semibold text-foreground mb-3">Company</h4>
           <ul className="space-y-2">
             {companyLinks.map((link) => (
-              <li key={link}>
-                <a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                  {link}
-                </a>
+              <li key={link.label}>
+                <Link
+                  to={link.route}
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
+                  {link.label}
+                </Link>
               </li>
             ))}
           </ul>
@@ -63,10 +77,13 @@ const Footer = () => (
           <h4 className="font-display font-semibold text-foreground mb-3">Support</h4>
           <ul className="space-y-2">
             {supportLinks.map((link) => (
-              <li key={link}>
-                <a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                  {link}
-                </a>
+              <li key={link.label}>
+                <Link
+                  to={link.route}
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
+                  {link.label}
+                </Link>
               </li>
             ))}
           </ul>
