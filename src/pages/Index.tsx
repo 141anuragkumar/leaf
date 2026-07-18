@@ -6,6 +6,7 @@ import ProductGrid from "@/components/ProductGrid";
 import AboutSection from "@/components/AboutSection";
 import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
+import WelcomeCard from "@/components/WelcomeCard";
 import { usePageTracking } from "@/hooks/usePageTracking";
 
 const Index = () => {
@@ -14,6 +15,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <WelcomeCard />
       <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
       <HeroSection />
       <PromoBanners />
