@@ -33,7 +33,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           <header className="h-14 flex items-center border-b border-border px-4 gap-4">
             <SidebarTrigger />
             <span className="font-display font-bold text-lg">
-              LEAF<span className="text-primary">PREMIUM</span> Admin
+              LEAF<span className="text-primary"></span> Admin
             </span>
           </header>
           <main className="flex-1 p-6 overflow-auto">{children}</main>
