@@ -137,11 +137,26 @@ const ProductGrid = ({ searchQuery, initialCategory = "all" }: ProductGridProps)
 
         {/* Grid */}
         {filtered.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {filtered.map((product, i) => (
-              <ProductCard key={product.id} product={product} index={i} />
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={{
+              hidden: { opacity: 0 },
+              visible: {
+                opacity: 1,
+                transition: {
+                  staggerChildren: 0.12,
+                  delayChildren: 0.15,
+                },
+              },
+            }}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+          >
+            {filtered.map((product) => (
+              <ProductCard key={product.id} product={product} />
             ))}
-          </div>
+          </motion.div>
         ) : (
           <div className="text-center py-20">
             <p className="text-muted-foreground text-lg">No products found matching your criteria.</p>

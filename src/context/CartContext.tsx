@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback } from "react";
+import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
 import { Product, ProductVariant } from "@/data/products";
 
 export type CartItem = {
@@ -56,8 +56,23 @@ const buildCartItem = (product: Product, variant?: ProductVariant, quantity = 1)
 };
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [items, setItems] = useState<CartItem[]>(() => {
+    try {
+      const stored = localStorage.getItem("cart_items");
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
   const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("cart_items", JSON.stringify(items));
+    } catch {
+      // ignore quota errors
+    }
+  }, [items]);
 
   const addToCart = useCallback((product: Product, variant?: ProductVariant, quantity = 1) => {
     const newItem = buildCartItem(product, variant, quantity);

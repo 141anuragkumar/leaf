@@ -84,7 +84,7 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
     >
       <div className="container mx-auto px-5 h-16 flex items-center justify-between">
         {/* Logo */}
-        <a href="#home" className="flex items-center gap-1 group">
+        <Link to="/" className="flex items-center gap-1 group">
           <img
             src="/images/leaf.png"
             alt="logo"
@@ -95,7 +95,7 @@ const Navbar = ({ onSearchChange, searchQuery }: NavbarProps) => {
             alt="brand"
             className="h-12 object-contain transition duration-300 group-hover:drop-shadow-[0_0_50px_#00ffcc]"
           />
-        </a>
+        </Link>
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">

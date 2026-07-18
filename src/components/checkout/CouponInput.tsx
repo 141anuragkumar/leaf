@@ -29,63 +29,27 @@ const CouponInput = ({ orderTotal, onApply, appliedCoupon }: Props) => {
     if (!code.trim()) return;
     setLoading(true);
 
-    const { data: coupon, error } = await supabase
-      .from("coupons")
-      .select("*")
-      .eq("code", code.trim().toUpperCase())
-      .eq("is_active", true)
-      .maybeSingle();
-
-    if (error || !coupon) {
-      toast.error("Invalid coupon code");
-      setLoading(false);
-      return;
-    }
-
-    // Check validity
-    const now = new Date();
-    if (coupon.valid_until && new Date(coupon.valid_until) < now) {
-      toast.error("Coupon has expired");
-      setLoading(false);
-      return;
-    }
-    if (coupon.valid_from && new Date(coupon.valid_from) > now) {
-      toast.error("Coupon is not yet active");
-      setLoading(false);
-      return;
-    }
-    if (coupon.usage_limit && coupon.used_count >= coupon.usage_limit) {
-      toast.error("Coupon usage limit reached");
-      setLoading(false);
-      return;
-    }
-    if (orderTotal < coupon.min_order_amount) {
-      toast.error(`Minimum order ₹${coupon.min_order_amount} required`);
-      setLoading(false);
-      return;
-    }
-
-    // Calculate discount
-    let discountAmount = 0;
-    if (coupon.discount_type === "percentage") {
-      discountAmount = (orderTotal * coupon.discount_value) / 100;
-      if (coupon.max_discount && discountAmount > coupon.max_discount) {
-        discountAmount = coupon.max_discount;
-      }
-    } else {
-      discountAmount = coupon.discount_value;
-    }
-    discountAmount = Math.min(discountAmount, orderTotal);
-
-    onApply({
-      id: coupon.id,
-      code: coupon.code,
-      discount_type: coupon.discount_type,
-      discount_value: coupon.discount_value,
-      max_discount: coupon.max_discount,
-      discountAmount,
+    const { data, error } = await (supabase as any).rpc("validate_coupon", {
+      _code: code.trim().toUpperCase(),
+      _order_total: orderTotal,
     });
-    toast.success(`Coupon applied! You save ₹${discountAmount.toFixed(2)}`);
+
+    if (error || !data || data.length === 0) {
+      toast.error(error?.message?.replace(/^.*?:\s*/, "") || "Invalid coupon code");
+      setLoading(false);
+      return;
+    }
+
+    const c = data[0];
+    onApply({
+      id: c.id,
+      code: c.code,
+      discount_type: c.discount_type,
+      discount_value: c.discount_value,
+      max_discount: c.max_discount,
+      discountAmount: Number(c.discount_amount),
+    });
+    toast.success(`Coupon applied! You save ₹${Number(c.discount_amount).toFixed(2)}`);
     setLoading(false);
   };
 

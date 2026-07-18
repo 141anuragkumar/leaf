@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Instagram, Twitter, Facebook, Youtube } from "lucide-react";
 
 const productLinks = [
   { label: "Earbuds", category: "earbuds" },
@@ -26,7 +27,7 @@ const Footer = () => (
     <div className="container mx-auto px-4">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
         <div>
-          <div className="flex items-center gap-2 mb-4">
+          <Link to="/" className="flex items-center gap-2 mb-4">
             <div className="w-8 h-8 rounded-lg flex items-center justify-center overflow-hidden">
               <img 
                 src="/images/leaf.png"
@@ -37,8 +38,22 @@ const Footer = () => (
             <span className="font-display font-bold text-foreground">
               Leaf<span className="text-primary"></span>
             </span>
-          </div>
+          </Link>
           <p className="text-sm text-muted-foreground">Premium audio & smart gadgets for the modern audiophile.</p>
+          <div className="flex items-center gap-3 mt-4">
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Instagram">
+              <Instagram size={20} />
+            </a>
+            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Twitter/X">
+              <Twitter size={20} />
+            </a>
+            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Facebook">
+              <Facebook size={20} />
+            </a>
+            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors" aria-label="YouTube">
+              <Youtube size={20} />
+            </a>
+          </div>
         </div>
 
         <div>
