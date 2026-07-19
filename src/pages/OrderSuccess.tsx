@@ -31,6 +31,7 @@ const resolveProductImage = (productId: string): string | null => {
 const OrderSuccess = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { setIsOpen: setCartOpen, items: cartItems } = useCart();
   const [order, setOrder] = useState<any>(null);
   const [items, setItems] = useState<OrderItem[]>([]);
   const [email, setEmail] = useState<string>("");
