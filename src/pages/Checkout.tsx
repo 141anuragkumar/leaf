@@ -313,7 +313,7 @@ const Checkout = () => {
                       <h3 className="font-display font-bold flex items-center gap-2 text-foreground">
                         <MapPin className="w-4 h-4 text-primary" /> Delivery Address
                       </h3>
-                      <Button variant="ghost" size="sm" onClick={() => setStep(1)} className="text-primary text-xs">Change</Button>
+                      <Button variant="ghost" size="sm" onClick={() => jumpTo(1)} className="text-primary text-xs">Change</Button>
                     </div>
                     {selectedAddress && (
                       <div className="text-sm text-muted-foreground">
