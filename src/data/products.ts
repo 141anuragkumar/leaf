@@ -97,7 +97,7 @@ export const products: Product[] = [
     name: "Leaf Boom 360",
     category: "speakers",
     price: 1099,
-    originalPrice: 1200.99,
+    originalPrice: 2500,
     rating: 4.9,
     image: "/images/speaker-1.jpg",
     description: "360° surround sound speaker with RGB lighting and thunderous bass.",
