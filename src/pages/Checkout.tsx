@@ -53,45 +53,59 @@ const Checkout = () => {
     setShippingCharge(info.shippingCharge);
   };
 
+  // Initialize history with step 1 marker once
+  useEffect(() => {
+    window.history.replaceState({ checkoutStep: 1 }, "");
+  }, []);
+
+  const advanceTo = (next: Step) => {
+    window.history.pushState({ checkoutStep: next }, "");
+    setStep(next);
+  };
+
   const goNext = () => {
     if (step === 1) {
       if (!selectedAddress) { toast.error("Please select a delivery address"); return; }
       if (!deliveryAvailable) { toast.error("Delivery not available for this pincode"); return; }
-      setStep(2);
+      advanceTo(2);
     } else if (step === 2) {
       if (paymentMethod !== "cod" && !paymentDetails.verified) {
         toast.error("Please complete payment verification");
         return;
       }
-      setStep(3);
+      advanceTo(3);
     }
   };
 
   const goBack = () => {
-    if (step === 1) navigate(-1);
-    else setStep((s) => (s - 1) as Step);
+    // Delegate to browser history so popstate handler drives step change
+    window.history.back();
   };
 
-  // Push a history entry whenever step advances, so browser back goes step-by-step
-  useEffect(() => {
-    window.history.pushState({ checkoutStep: step }, "");
-  }, [step]);
-
+  // Sync step from browser history on back/forward navigation
   useEffect(() => {
     const onPopState = (e: PopStateEvent) => {
-      setStep((current) => {
-        if (current > 1) {
-          // Re-push so user can keep pressing back
-          window.history.pushState({ checkoutStep: current - 1 }, "");
-          return (current - 1) as Step;
-        }
-        // On step 1, allow normal back navigation
-        return current;
-      });
+      const s = (e.state && (e.state as any).checkoutStep) as Step | undefined;
+      if (s === 1 || s === 2 || s === 3) {
+        setStep(s);
+      } else {
+        // No checkout state → leave checkout
+        navigate("/");
+      }
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, []);
+  }, [navigate]);
+
+  const jumpTo = (target: Step) => {
+    if (target === step) return;
+    const delta = target - step;
+    if (delta < 0) {
+      window.history.go(delta);
+    } else {
+      advanceTo(target);
+    }
+  };
 
   const handlePlaceOrder = async () => {
     if (items.length === 0) { toast.error("Cart is empty!"); return; }
