@@ -212,12 +212,26 @@ const OrderSuccess = () => {
           </Button>
         )}
 
-        <div className="flex gap-3 pt-2">
+        <div className="flex flex-col sm:flex-row gap-3 pt-2">
           <Button asChild variant="outline" className="flex-1">
             <Link to="/"><Home className="w-4 h-4 mr-2" /> Home</Link>
           </Button>
+          <Button
+            variant="outline"
+            className="flex-1"
+            onClick={() => {
+              if (cartItems.length === 0) {
+                toast.info("Cart is empty");
+                navigate("/");
+                return;
+              }
+              setCartOpen(true);
+            }}
+          >
+            <ShoppingCart className="w-4 h-4 mr-2" /> Back to Cart
+          </Button>
           <Button onClick={() => navigate("/profile")} className="flex-1">
-            <Package className="w-4 h-4 mr-2" /> My Orders <ArrowRight className="w-4 h-4 ml-2" />
+            <Package className="w-4 h-4 mr-2" /> My Orders
           </Button>
         </div>
       </motion.div>
