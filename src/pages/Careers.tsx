@@ -55,8 +55,8 @@ const Careers = () => {
         <section className="container mx-auto px-4 py-12 text-center">
           <p className="text-muted-foreground">
             No open positions right now. Check back soon or send your resume to{" "}
-            <a href="mailto:careers@leafpremium.com" className="text-primary hover:underline">
-              careers@leafpremium.com
+            <a href="mailto:careers@leaf.com" className="text-primary hover:underline">
+              careers@leaf.com
             </a>
           </p>
         </section>
