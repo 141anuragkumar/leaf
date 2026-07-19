@@ -216,7 +216,7 @@ const Checkout = () => {
                 <div key={s.id} className="flex items-center flex-1 last:flex-none">
                   <button
                     type="button"
-                    onClick={() => { if (done) setStep(s.id as Step); }}
+                    onClick={() => { if (done) jumpTo(s.id as Step); }}
                     className={`flex items-center gap-2 ${done ? "cursor-pointer" : "cursor-default"}`}
                   >
                     <div
