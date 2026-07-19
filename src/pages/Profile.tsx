@@ -129,7 +129,7 @@ const Profile = () => {
               <Headphones className="w-4 h-4 text-primary-foreground" />
             </div>
             <span className="font-display font-bold text-foreground">
-              LEAF<span className="text-primary">PREMIUM</span>
+              LEAF<span className="text-primary"></span>
             </span>
           </a>
           <Button variant="ghost" size="sm" onClick={handleLogout} className="gap-2 text-muted-foreground hover:text-destructive">

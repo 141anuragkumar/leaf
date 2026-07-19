@@ -61,7 +61,7 @@ const ProductDetail = () => {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <span className="font-display font-bold text-lg text-foreground">
-            LEAF<span className="text-primary">PREMIUM</span>
+            LEAF<span className="text-primary"></span>
           </span>
         </div>
       </div>
