@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { CheckCircle2, Mail, MessageSquare, Package, ArrowRight, Home, Send, Truck } from "lucide-react";
+import { CheckCircle2, Mail, MessageSquare, Package, ShoppingCart, Home, Send, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { products } from "@/data/products";
+import { useCart } from "@/context/CartContext";
 
 type OrderItem = {
   id: string;
