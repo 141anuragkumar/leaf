@@ -297,6 +297,15 @@ const Auth = () => {
               Admin Login
             </a>
 
+            {/* Secure Login pipeline */}
+            <a
+              href="/secure-login"
+              className="mt-2 flex items-center justify-center gap-2 w-full h-12 rounded-lg border border-primary/40 bg-primary/5 text-sm font-medium text-primary hover:bg-primary/10 transition-colors"
+            >
+              <Shield className="w-4 h-4" />
+              Secure Login (with CAPTCHA & OTP)
+            </a>
+
             {/* Google Sign-In */}
             <Button
               type="button"
